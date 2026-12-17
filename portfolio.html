@@ -1,0 +1,2538 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daniel Jean Ricolson® — Monteur Vidéo & Cybersécurité Junior</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Space Mono (Esthétique TinyWins) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"Space Mono"', 'monospace'],
+                    },
+                    colors: {
+                        alabaster: '#F6F5F0',
+                        obsidian: '#111111',
+                        slateMuted: '#5C5C58',
+                        chartreuse: '#C3F53C',
+                        chartreuseSoft: '#D9F99D',
+                        cobalt: '#2563EB',
+                    },
+                    letterSpacing: {
+                        tightest: '-0.045em',
+                        tighter: '-0.03em',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Variables CSS & Transitions fluides entre Mode Éditorial Clair et Mode Cinéma Vidéo */
+        :root {
+            --bg-primary: #F6F5F0;
+            --bg-card: #FFFFFF;
+            --text-primary: #111111;
+            --text-secondary: #5C5C58;
+            --border-hairline: rgba(17, 17, 17, 0.12);
+            --accent-pill: #C3F53C;
+            --accent-pill-text: #111111;
+        }
+
+        body.cinema-mode {
+            --bg-primary: rgba(12, 13, 16, 0.72);
+            --bg-card: rgba(20, 22, 27, 0.78);
+            --text-primary: #F6F5F0;
+            --text-secondary: #B4B4AE;
+            --border-hairline: rgba(246, 245, 240, 0.16);
+        }
+
+        body {
+            background-color: #F6F5F0;
+            color: var(--text-primary);
+            transition: color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow-x: hidden;
+        }
+
+        .editorial-surface {
+            background-color: var(--bg-primary);
+            transition: background-color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .editorial-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+            transition: background-color 0.45s ease, border-color 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .editorial-border {
+            border-color: var(--border-hairline);
+        }
+
+        .text-muted-dynamic {
+            color: var(--text-secondary);
+        }
+
+        /* Animation Marquee infinie style TinyWins */
+        @keyframes marqueeScroll {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .animate-marquee {
+            display: flex;
+            width: max-content;
+            animation: marqueeScroll 28s linear infinite;
+        }
+
+        .animate-marquee:hover {
+            animation-play-state: paused;
+        }
+
+        /* Révélation fluide au défilement */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Accordéon éditorial fluide */
+        .accordion-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .accordion-item.active .accordion-content {
+            grid-template-rows: 1fr;
+        }
+
+        .accordion-inner {
+            overflow: hidden;
+        }
+
+        /* Grain subtil éditorial */
+        .paper-grain {
+            background-image: radial-gradient(rgba(17, 17, 17, 0.04) 1px, transparent 0);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-[#C3F53C] selection:text-[#111111]">
+
+    <!-- =====================================================================
+         COUCHE ARRIÈRE-PLAN VIDÉO ANIMÉ (Canvas cinématique + Lecteur MP4)
+         ===================================================================== -->
+    <div id="video-bg-layer" class="fixed inset-0 -z-20 pointer-events-none overflow-hidden bg-[#0c0d10]">
+        <!-- Canvas procédural haute fluidité (toujours actif en secours/complément) -->
+        <canvas id="editorial-motion-canvas" class="absolute inset-0 w-full h-full object-cover"></canvas>
+        
+        <!-- Balise Vidéo HTML5 supportant les fichiers .mp4 locaux ou distants -->
+        <video id="bg-video-element" autoplay muted loop playsinline class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-700">
+            <source id="bg-video-source" src="https://assets.mixkit.co/videos/preview/mixkit-abstract-technology-network-lines-27667-large.mp4" type="video/mp4">
+        </video>
+
+        <!-- Voile adaptatif : clair en mode éditorial, profond en mode cinéma -->
+        <div id="bg-tint-overlay" class="absolute inset-0 bg-[#F6F5F0]/90 transition-colors duration-500"></div>
+    </div>
+
+    <!-- =====================================================================
+         HEADER STICKY STYLE TINYWIN (Wordmark + Pilules + Contrôle Vidéo)
+         ===================================================================== -->
+    <header class="sticky top-0 z-50 backdrop-blur-md editorial-surface border-b editorial-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
+            <!-- Wordmark Signature -->
+            <a href="#top" class="flex items-center gap-1.5 group">
+                <span class="text-2xl sm:text-[26px] font-extrabold tracking-tightest leading-none">
+                    Daniel<sup class="text-xs font-bold ml-0.5">®</sup>
+                </span>
+            </a>
+
+            <!-- Navigation centrale en pilules arrondies -->
+            <nav aria-label="Navigation principale" class="hidden lg:flex items-center gap-2">
+                <a href="#apropos" class="px-4 py-2 rounded-full text-sm font-medium border editorial-border hover:bg-[#C3F53C] hover:text-[#111111] hover:border-[#111111] transition-all">
+                    À propos
+                </a>
+                <a href="#studio-timeline" class="px-4 py-2 rounded-full text-sm font-bold bg-[#C3F53C] text-[#111111] border border-[#111111]/20 hover:scale-[1.03] transition-all">
+                    ● Timeline NLE
+                </a>
+                <a href="#competences" class="px-4 py-2 rounded-full text-sm font-medium border editorial-border hover:bg-[#C3F53C] hover:text-[#111111] hover:border-[#111111] transition-all">
+                    Compétences
+                </a>
+                <a href="#projets" class="px-4 py-2 rounded-full text-sm font-medium border editorial-border hover:bg-[#C3F53C] hover:text-[#111111] hover:border-[#111111] transition-all">
+                    Notions & Projets
+                </a>
+                <a href="#capacites" class="px-4 py-2 rounded-full text-sm font-medium border editorial-border hover:bg-[#C3F53C] hover:text-[#111111] hover:border-[#111111] transition-all">
+                    Savoir-faire
+                </a>
+            </nav>
+
+            <!-- Contrôles Vidéo & Contact -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Bouton Gestionnaire de Média (IndexedDB) — Visible uniquement en mode Admin -->
+                <button id="open-media-manager-btn" type="button" title="Gérer et sauvegarder la vidéo de fond dans IndexedDB" class="admin-only hidden items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-mono uppercase tracking-tight border editorial-border hover:bg-[#C3F53C] hover:text-[#111111] hover:border-[#111111] transition-all cursor-pointer">
+                    <span id="media-saved-indicator" class="w-2 h-2 rounded-full bg-gray-400"></span>
+                    <span>Média DB</span>
+                </button>
+
+                <!-- Bouton pour importer son propre .mp4 — Visible uniquement en mode Admin -->
+                <label for="custom-video-input" title="Importer et sauvegarder votre propre fichier vidéo .mp4 en arrière-plan" class="admin-only hidden items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-mono uppercase tracking-tight border editorial-border cursor-pointer hover:bg-black/5 dark:hover:bg-white/10 transition-all">
+                    <span>+ .MP4</span>
+                    <input type="file" id="custom-video-input" accept="video/mp4,video/webm" class="hidden">
+                </label>
+
+                <!-- Bouton Déverrouillage / Verrouillage Mode Admin -->
+                <button id="admin-lock-btn" type="button" title="Accès Administrateur (Ctrl + Shift + A)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-mono uppercase tracking-tight border editorial-border hover:bg-[#C3F53C] hover:text-[#111111] hover:border-[#111111] transition-all cursor-pointer">
+                    <span id="admin-lock-icon">🔒</span>
+                    <span id="admin-lock-label" class="hidden sm:inline">Admin</span>
+                </button>
+
+                <!-- Toggle Fond Vidéo Animé ON / OFF -->
+                <button id="toggle-video-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#111111] text-[#F6F5F0] hover:bg-[#C3F53C] hover:text-[#111111] transition-all cursor-pointer shadow-sm">
+                    <span id="video-status-dot" class="w-2 h-2 rounded-full bg-gray-400"></span>
+                    <span id="video-btn-label">Fond Vidéo : OFF</span>
+                </button>
+
+                <!-- Bouton Menu Mobile -->
+                <button id="mobile-menu-toggle" type="button" aria-label="Menu" class="lg:hidden p-2.5 rounded-full border editorial-border">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menu Mobile Déroulant -->
+        <div id="mobile-nav-drawer" class="hidden lg:hidden border-t editorial-border editorial-surface px-4 py-5">
+            <div class="flex flex-wrap gap-2 mb-4">
+                <a href="#apropos" class="mobile-nav-link px-4 py-2 rounded-full text-sm font-medium border editorial-border">À propos</a>
+                <a href="#studio-timeline" class="mobile-nav-link px-4 py-2 rounded-full text-sm font-bold bg-[#C3F53C] text-[#111111]">● Timeline NLE</a>
+                <a href="#competences" class="mobile-nav-link px-4 py-2 rounded-full text-sm font-medium border editorial-border">Compétences</a>
+                <a href="#projets" class="mobile-nav-link px-4 py-2 rounded-full text-sm font-medium border editorial-border">Notions & Projets</a>
+                <a href="#capacites" class="mobile-nav-link px-4 py-2 rounded-full text-sm font-medium border editorial-border">Savoir-faire</a>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <label for="custom-video-input-mobile" class="admin-only hidden items-center gap-2 px-4 py-2 rounded-full text-xs font-mono uppercase border editorial-border cursor-pointer">
+                    <span>📂 Importer & Sauvegarder .MP4</span>
+                    <input type="file" id="custom-video-input-mobile" accept="video/mp4,video/webm" class="hidden">
+                </label>
+                <button id="open-media-manager-mobile-btn" type="button" class="admin-only hidden items-center gap-2 px-4 py-2 rounded-full text-xs font-mono uppercase border editorial-border cursor-pointer">
+                    <span>💾 Gestionnaire Média DB</span>
+                </button>
+                <button id="admin-lock-mobile-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-mono uppercase border editorial-border cursor-pointer">
+                    <span id="admin-lock-mobile-label">🔒 Accès Admin</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         MODALE D'AUTHENTIFICATION MODE ADMINISTRATEUR
+         ===================================================================== -->
+    <div id="admin-modal-backdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[75] hidden items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-3xl bg-[#121212] text-[#F6F5F0] border border-white/15 p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <span class="font-mono text-[10px] uppercase tracking-widest text-[#C3F53C] block mb-0.5">
+                        Sécurité Client • PIN
+                    </span>
+                    <h3 class="text-lg font-extrabold tracking-tight">Mode Administrateur</h3>
+                </div>
+                <button id="close-admin-modal-btn" type="button" aria-label="Fermer" class="w-8 h-8 rounded-full border border-white/15 flex items-center justify-center hover:bg-white/10 transition-colors cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <p class="text-xs text-gray-400 leading-relaxed mb-4">
+                Entrez votre code d'accès pour afficher les contrôles d'édition vidéo (<span class="font-mono text-gray-200">Média DB</span> et <span class="font-mono text-gray-200">+ .MP4</span>).
+            </p>
+
+            <form id="admin-login-form" class="space-y-3">
+                <input id="admin-pin-input" type="password" inputmode="numeric" autocomplete="off" placeholder="Code PIN (ex: 2026)" class="w-full px-4 py-3 rounded-2xl bg-[#1A1A1E] border border-white/15 text-white font-mono text-sm tracking-widest focus:outline-none focus:border-[#C3F53C]">
+                <p id="admin-pin-error" class="hidden text-xs font-mono text-red-400">Code incorrect. Réessayez.</p>
+                <button type="submit" class="w-full py-3 rounded-full bg-[#C3F53C] text-[#111111] font-bold text-sm hover:brightness-105 active:scale-95 transition-all cursor-pointer">
+                    Déverrouiller
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         TIROIR GESTIONNAIRE DE MÉDIA (INDEXEDDB & PRÉFÉRENCES LOCALSTORAGE)
+         ===================================================================== -->
+    <div id="media-manager-backdrop" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[60] hidden opacity-0 transition-opacity duration-300"></div>
+    <aside id="media-manager-drawer" aria-label="Gestionnaire de Média IndexedDB" class="fixed top-0 right-0 h-full w-full max-w-md bg-[#121212] text-[#F6F5F0] border-l border-white/15 z-[70] translate-x-full transition-transform duration-300 flex flex-col justify-between shadow-2xl">
+        <!-- En-tête du tiroir -->
+        <div class="p-6 border-b border-white/10 flex items-center justify-between">
+            <div>
+                <span class="font-mono text-[10px] uppercase tracking-widest text-[#C3F53C] block mb-1">
+                    IndexedDB • Persistance Locale
+                </span>
+                <h2 class="text-xl font-extrabold tracking-tight">Gestionnaire de Média</h2>
+            </div>
+            <button id="close-media-manager-btn" type="button" aria-label="Fermer" class="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center hover:bg-white/10 transition-colors cursor-pointer">
+                ✕
+            </button>
+        </div>
+
+        <!-- Contenu principal du tiroir -->
+        <div class="p-6 overflow-y-auto space-y-6 flex-1">
+            <!-- Carte Statut de la sauvegarde -->
+            <div class="rounded-2xl bg-[#1A1A1E] border border-white/10 p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="font-mono text-xs uppercase text-gray-400">Statut IndexedDB</span>
+                    <span id="db-status-badge" class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold bg-white/10 text-gray-300">
+                        Aucune sauvegarde
+                    </span>
+                </div>
+
+                <div id="db-video-meta" class="space-y-2 text-sm hidden">
+                    <div class="flex justify-between gap-3 py-1.5 border-b border-white/10">
+                        <span class="text-gray-400 font-mono text-xs">Fichier</span>
+                        <span id="db-meta-name" class="font-mono text-xs text-[#C3F53C] truncate max-w-[200px]">—</span>
+                    </div>
+                    <div class="flex justify-between gap-3 py-1.5 border-b border-white/10">
+                        <span class="text-gray-400 font-mono text-xs">Taille</span>
+                        <span id="db-meta-size" class="font-mono text-xs text-white">—</span>
+                    </div>
+                    <div class="flex justify-between gap-3 py-1.5 border-b border-white/10">
+                        <span class="text-gray-400 font-mono text-xs">Format</span>
+                        <span id="db-meta-type" class="font-mono text-xs text-white">—</span>
+                    </div>
+                    <div class="flex justify-between gap-3 pt-1.5">
+                        <span class="text-gray-400 font-mono text-xs">Sauvegardé le</span>
+                        <span id="db-meta-date" class="font-mono text-xs text-gray-200">—</span>
+                    </div>
+                </div>
+
+                <p id="db-empty-state" class="text-xs text-gray-400 leading-relaxed">
+                    Aucune vidéo locale n'est enregistrée. Importez un fichier <span class="font-mono text-white">.mp4</span> ou <span class="font-mono text-white">.webm</span> pour le sauvegarder durablement dans votre navigateur (sans la limite de 5 Mo de localStorage).
+                </p>
+
+                <!-- Estimation du quota navigateur -->
+                <div class="pt-3 border-t border-white/10">
+                    <div class="flex items-center justify-between font-mono text-[10px] text-gray-400 mb-1.5">
+                        <span>Stockage utilisé (navigateur)</span>
+                        <span id="db-storage-estimate">Calcul...</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-black overflow-hidden">
+                        <div id="db-storage-bar" class="h-full bg-[#C3F53C] transition-all duration-500" style="width: 2%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contrôles d'affichage & Préférences (localStorage) -->
+            <div class="rounded-2xl bg-[#1A1A1E] border border-white/10 p-5 space-y-5">
+                <div class="flex items-center justify-between">
+                    <span class="font-mono text-xs uppercase text-gray-400">Préférences d'affichage</span>
+                    <span class="font-mono text-[10px] text-[#C3F53C]">Auto-sauvegardé</span>
+                </div>
+
+                <!-- Curseur Opacité de l'overlay sombre -->
+                <div>
+                    <div class="flex items-center justify-between font-mono text-xs mb-2">
+                        <label for="overlay-opacity-slider" class="text-gray-300">Opacité du voile sombre</label>
+                        <span id="overlay-opacity-value" class="text-[#C3F53C] font-bold">65%</span>
+                    </div>
+                    <input id="overlay-opacity-slider" type="range" min="15" max="90" value="65" class="w-full accent-[#C3F53C] cursor-pointer">
+                </div>
+
+                <!-- Toggle Lecture Automatique -->
+                <div class="flex items-center justify-between pt-2 border-t border-white/10">
+                    <div>
+                        <p class="text-sm font-semibold text-white">Lecture automatique</p>
+                        <p class="text-[11px] text-gray-400">Lance la vidéo dès l'activation</p>
+                    </div>
+                    <button id="autoplay-toggle-btn" type="button" class="px-3.5 py-1.5 rounded-full font-mono text-xs font-bold bg-[#C3F53C] text-[#111111] transition-all cursor-pointer">
+                        ON
+                    </button>
+                </div>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="space-y-3">
+                <label for="drawer-video-upload" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#C3F53C] text-[#111111] font-bold text-sm hover:brightness-105 active:scale-95 transition-all cursor-pointer">
+                    <span>📂 Importer & Sauvegarder une vidéo</span>
+                    <input type="file" id="drawer-video-upload" accept="video/mp4,video/webm" class="hidden">
+                </label>
+
+                <button id="drawer-toggle-cinema-btn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white/10 text-white font-semibold text-sm border border-white/15 hover:bg-white/15 transition-all cursor-pointer">
+                    <span id="drawer-toggle-cinema-label">Activer le fond vidéo</span>
+                </button>
+
+                <button id="delete-saved-video-btn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-red-500/40 text-red-300 font-semibold text-sm hover:bg-red-500/15 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" disabled>
+                    <span>🗑 Supprimer la sauvegarde locale</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="px-6 py-4 border-t border-white/10 font-mono text-[10px] text-gray-400 flex items-center justify-between">
+            <span>DB: PortfolioMediaDB</span>
+            <span>Store: backgroundVideos</span>
+        </div>
+    </aside>
+
+    <!-- Conteneur de notifications discrètes (Toasts) -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =====================================================================
+         BANDEAU DÉFILANT INFINI (TICKER TINYWIN)
+         ===================================================================== -->
+    <div class="border-b editorial-border bg-[#C3F53C] text-[#111111] py-2.5 overflow-hidden select-none">
+        <div class="animate-marquee font-mono text-xs sm:text-sm font-bold uppercase tracking-wider">
+            <span class="mx-4">MONTEUR VIDÉO</span> •
+            <span class="mx-4">CYBERSÉCURITÉ JUNIOR</span> •
+            <span class="mx-4">CRÉER L'ÉMOTION</span> •
+            <span class="mx-4">PROTÉGER LES DONNÉES</span> •
+            <span class="mx-4">STORYTELLING VISUEL</span> •
+            <span class="mx-4">SÉCURITÉ NUMÉRIQUE</span> •
+            <span class="mx-4">POST-PRODUCTION</span> •
+            <span class="mx-4">HYGIÈNE CYBER</span> •
+            <!-- Duplication pour boucle parfaite -->
+            <span class="mx-4">MONTEUR VIDÉO</span> •
+            <span class="mx-4">CYBERSÉCURITÉ JUNIOR</span> •
+            <span class="mx-4">CRÉER L'ÉMOTION</span> •
+            <span class="mx-4">PROTÉGER LES DONNÉES</span> •
+            <span class="mx-4">STORYTELLING VISUEL</span> •
+            <span class="mx-4">SÉCURITÉ NUMÉRIQUE</span> •
+            <span class="mx-4">POST-PRODUCTION</span> •
+            <span class="mx-4">HYGIÈNE CYBER</span> •
+        </div>
+    </div>
+
+    <main id="top">
+        <!-- =====================================================================
+             1. SECTION HERO — NOM, PRÉSENTATION & MODE CINÉMA
+             ===================================================================== -->
+        <section id="apropos" class="max-w-7xl mx-auto px-4 sm:px-8 pt-14 sm:pt-24 pb-16 sm:pb-24">
+            <!-- Sur-titre éditorial -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-8 reveal">
+                <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border editorial-border editorial-card">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#2563EB]"></span>
+                    <span class="font-mono text-xs uppercase tracking-wider font-bold">Portfolio Personnel — 2026</span>
+                </div>
+                <span class="font-mono text-xs uppercase tracking-widest text-muted-dynamic">
+                    Daniel Jean Ricolson • Monteur Autodidacte & Cyber Junior
+                </span>
+            </div>
+
+            <!-- Titre Statement Monumental style TinyWins -->
+            <h1 class="text-[2.6rem] sm:text-6xl md:text-7xl lg:text-[5.5rem] font-extrabold uppercase tracking-tightest leading-[0.96] mb-10 reveal">
+                L'IMAGE QUI <span class="inline-block bg-[#C3F53C] text-[#111111] px-3 sm:px-4 rounded-2xl transform -rotate-1">CAPTIVE.</span><br>
+                LA SÉCURITÉ QUI PROTÈGE.
+            </h1>
+
+            <!-- Grille éditoriale asymétrique : Bio + Carte d'identité interactive -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end pt-4 reveal">
+                <div class="lg:col-span-7 space-y-6">
+                    <p class="text-xl sm:text-2xl md:text-[26px] font-medium leading-[1.35] tracking-tight">
+                        Je suis <strong class="font-extrabold underline decoration-[#C3F53C] decoration-4 underline-offset-4">Daniel Jean Ricolson</strong>, jeune monteur vidéo autodidacte avec <strong>3 à 5 ans d'expérience</strong>. Je maîtrise <strong>DaVinci Resolve</strong> et <strong>CapCut</strong>, avec des bases en motion design et en cybersécurité.
+                    </p>
+                    <p class="text-base sm:text-lg text-muted-dynamic leading-relaxed max-w-2xl">
+                        D'un côté, je façonne des vidéos dynamiques, étalonnées et percutantes avec un sens du rythme affûté en autodidacte. De l'autre, j'explore les fondamentaux des réseaux, de Linux et de la sécurité informatique pour comprendre comment sécuriser les données et les environnements numériques.
+                    </p>
+
+                    <!-- Boutons d'action pilules -->
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <a href="#studio-timeline" class="inline-flex items-center gap-2 px-7 py-4 rounded-full text-sm sm:text-base font-bold bg-[#111111] text-[#F6F5F0] hover:bg-[#2563EB] hover:text-white transition-all">
+                            <span>Tester la Timeline de Montage</span>
+                            <span>↓</span>
+                        </a>
+                        <button id="hero-reel-btn" type="button" class="inline-flex items-center gap-2.5 px-7 py-4 rounded-full text-sm sm:text-base font-bold bg-[#C3F53C] text-[#111111] border border-[#111111]/15 hover:scale-[1.02] active:scale-95 transition-all cursor-pointer">
+                            <span id="hero-reel-icon">▶</span>
+                            <span id="hero-reel-text">Activer le Mode Cinéma</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Encart Profil / Showreel Preview Card -->
+                <div class="lg:col-span-5">
+                    <div class="editorial-card rounded-3xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="font-mono text-xs uppercase px-3 py-1 rounded-full bg-[#2563EB]/10 text-[#2563EB] font-bold">
+                                Profil Hybride
+                            </span>
+                            <span class="font-mono text-xs text-muted-dynamic">FR / EN</span>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between py-2.5 border-b editorial-border">
+                                <span class="text-sm text-muted-dynamic">Identité</span>
+                                <span class="font-bold text-sm sm:text-base">Daniel Jean Ricolson</span>
+                            </div>
+                            <div class="flex items-center justify-between py-2.5 border-b editorial-border">
+                                <span class="text-sm text-muted-dynamic">Expérience</span>
+                                <span class="font-bold text-sm sm:text-base">3 à 5 ans (Autodidacte)</span>
+                            </div>
+                            <div class="flex items-center justify-between py-2.5 border-b editorial-border">
+                                <span class="text-sm text-muted-dynamic">Spécialités</span>
+                                <span class="font-bold text-sm sm:text-base">DaVinci Resolve, CapCut & Motion</span>
+                            </div>
+                            <div class="flex items-center justify-between py-2.5 border-b editorial-border">
+                                <span class="text-sm text-muted-dynamic">Cybersécurité</span>
+                                <span class="font-bold text-sm sm:text-base">Bases & Hygiène Numérique</span>
+                            </div>
+                            <div class="flex items-center justify-between pt-1">
+                                <span class="text-sm text-muted-dynamic">Statut</span>
+                                <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-[#C3F53C] text-[#111111]">
+                                    <span class="w-2 h-2 rounded-full bg-[#111111] animate-pulse"></span>
+                                    Disponible & En veille active
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             2. BANDEAU DE CHIFFRES CLÉS (STYLE TINYWIN METRICS)
+             ===================================================================== -->
+        <section aria-label="Indicateurs clés" class="border-y editorial-border">
+            <div class="max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-16">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 divide-y md:divide-y-0 md:divide-x editorial-border">
+                    <div class="pt-4 md:pt-0 reveal">
+                        <div class="text-5xl sm:text-6xl font-extrabold tracking-tightest mb-2">3–5<span class="text-2xl align-top ml-1 font-mono">ans</span></div>
+                        <p class="font-mono text-xs uppercase tracking-wider text-muted-dynamic mb-1">Expérience Autodidacte</p>
+                        <p class="text-sm sm:text-base font-medium">Des centaines d'heures de montage, de rythme et de post-production vidéo.</p>
+                    </div>
+                    <div class="pt-6 md:pt-0 md:pl-12 reveal">
+                        <div class="text-5xl sm:text-6xl font-extrabold tracking-tightest mb-2">02<span class="text-[#2563EB]">+</span></div>
+                        <p class="font-mono text-xs uppercase tracking-wider text-muted-dynamic mb-1">Logiciels Maîtrisés</p>
+                        <p class="text-sm sm:text-base font-medium">DaVinci Resolve & CapCut Desktop, complétés par les bases en motion design.</p>
+                    </div>
+                    <div class="pt-6 md:pt-0 md:pl-12 reveal">
+                        <div class="text-5xl sm:text-6xl font-extrabold tracking-tightest mb-2">4K<span class="text-2xl align-top ml-1 font-mono">/CYB</span></div>
+                        <p class="font-mono text-xs uppercase tracking-wider text-muted-dynamic mb-1">Double Culture Technique</p>
+                        <p class="text-sm sm:text-base font-medium">Exports haute définition et apprentissage continu des bases de la cybersécurité.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             2.5 STUDIO DE MONTAGE NLE — TIMELINE VIDÉO INTERACTIVE
+             ===================================================================== -->
+        <section id="studio-timeline" class="max-w-7xl mx-auto px-4 sm:px-8 py-20 sm:py-28 border-b editorial-border">
+            <!-- En-tête éditorial TinyWins -->
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 reveal">
+                <div>
+                    <span class="font-mono text-xs uppercase tracking-widest text-muted-dynamic block mb-3">
+                        [ 01 / STUDIO NLE — POST-PRODUCTION & CYBER WORKFLOW ]
+                    </span>
+                    <h2 class="text-4xl sm:text-5xl md:text-6xl font-extrabold uppercase tracking-tightest leading-none">
+                        Timeline de<br>Montage Vidéo
+                    </h2>
+                </div>
+                <p class="text-muted-dynamic max-w-md text-sm sm:text-base">
+                    Manipulez ma séquence de montage : appuyez sur <kbd class="px-2 py-0.5 rounded bg-black/10 font-mono text-xs font-bold">Espace</kbd> pour lire, glissez sur la règle temporelle, cliquez sur un clip ou utilisez l'outil <strong>Rasoir (C)</strong> pour découper au curseur.
+                </p>
+            </div>
+
+            <!-- Châssis complet de l'application de montage (Dark Studio UI) -->
+            <div class="rounded-[2rem] bg-[#121212] text-[#F6F5F0] border border-white/15 shadow-2xl overflow-hidden reveal">
+                
+                <!-- Barre supérieure de l'application NLE -->
+                <div class="px-4 sm:px-6 py-3.5 bg-[#18181B] border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-[#FF5F56]"></span>
+                            <span class="w-3 h-3 rounded-full bg-[#FFBD2E]"></span>
+                            <span class="w-3 h-3 rounded-full bg-[#27C93F]"></span>
+                        </div>
+                        <span class="h-4 w-px bg-white/15 hidden sm:inline-block"></span>
+                        <span class="font-mono text-xs font-bold tracking-wider text-[#C3F53C] uppercase">
+                            DANIEL_RESOLVE_STUDIO // PROJET_SHOWREEL_CYBER_2026.drp
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2 font-mono text-[11px] text-gray-400">
+                        <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10">3840×2160 UHD</span>
+                        <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[#C3F53C]">24.00 FPS</span>
+                        <span class="hidden sm:inline-block px-2.5 py-1 rounded-full bg-white/5 border border-white/10">48kHz / 24-bit</span>
+                    </div>
+                </div>
+
+                <!-- Étage Supérieur : Moniteur Programme (Gauche) + Inspecteur de Clip (Droite) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 border-b border-white/10">
+                    
+                    <!-- Moniteur Programme & VU-Mètres -->
+                    <div class="lg:col-span-8 p-4 sm:p-6 bg-[#0B0B0D] flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-white/10">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2">
+                                <span id="nle-rec-dot" class="w-2 h-2 rounded-full bg-gray-500"></span>
+                                <span class="font-mono text-[11px] uppercase tracking-wider text-gray-400">Moniteur Programme — Sortie Master</span>
+                            </div>
+                            <!-- Timecode SMPTE temps réel -->
+                            <div id="nle-timecode" class="font-mono text-base sm:text-xl font-bold tracking-widest text-[#C3F53C] bg-black/80 px-3.5 py-1 rounded-lg border border-white/10">
+                                00:00:00:00
+                            </div>
+                        </div>
+
+                        <!-- Écran de prévisualisation vidéo + VU-mètres latéraux -->
+                        <div class="flex gap-3 items-stretch">
+                            <!-- Canvas Moniteur 16:9 -->
+                            <div class="relative flex-1 aspect-video rounded-2xl overflow-hidden bg-black border border-white/15 shadow-inner">
+                                <canvas id="nle-monitor-canvas" class="w-full h-full block"></canvas>
+                                
+                                <!-- Repères Safe Margins & Badges HUD -->
+                                <div class="absolute inset-4 border border-white/10 pointer-events-none rounded-lg flex flex-col justify-between p-3">
+                                    <div class="flex items-center justify-between">
+                                        <span id="monitor-active-v1" class="px-2.5 py-0.5 rounded bg-black/70 backdrop-blur-sm font-mono text-[10px] text-white border border-white/15">
+                                            V1: A001_SHOWREEL_4K.braw
+                                        </span>
+                                        <span id="monitor-active-v2" class="px-2.5 py-0.5 rounded bg-[#C3F53C] text-[#111111] font-mono text-[10px] font-bold">
+                                            V2: TITLE_INTRO.mogrt
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-[10px] font-mono text-gray-300">
+                                        <span class="bg-black/60 px-2 py-0.5 rounded">LUT: DaVinci_Rec709_Cyber</span>
+                                        <span id="monitor-play-status" class="bg-black/60 px-2 py-0.5 rounded text-[#C3F53C]">PAUSE</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- VU-Mètres Audio Stéréo L / R -->
+                            <div class="w-7 sm:w-8 bg-[#141417] rounded-xl border border-white/10 p-1.5 flex flex-col justify-between items-center select-none" title="Niveau Audio Master (dBFS)">
+                                <span class="font-mono text-[9px] text-gray-400">dB</span>
+                                <div class="flex-1 w-full flex justify-center gap-1 my-1.5">
+                                    <div class="w-1.5 h-full bg-black rounded-full overflow-hidden flex flex-col justify-end">
+                                        <div id="vu-bar-left" class="w-full bg-gradient-to-t from-[#27C93F] via-[#C3F53C] to-[#FF5F56] transition-all duration-75" style="height: 12%;"></div>
+                                    </div>
+                                    <div class="w-1.5 h-full bg-black rounded-full overflow-hidden flex flex-col justify-end">
+                                        <div id="vu-bar-right" class="w-full bg-gradient-to-t from-[#27C93F] via-[#C3F53C] to-[#FF5F56] transition-all duration-75" style="height: 10%;"></div>
+                                    </div>
+                                </div>
+                                <span class="font-mono text-[9px] text-gray-400">L R</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inspecteur de Clip Dynamique -->
+                    <div class="lg:col-span-4 p-5 sm:p-6 bg-[#151518] flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+                                <span class="font-mono text-xs uppercase tracking-wider font-bold text-white">Inspecteur de Clip</span>
+                                <span id="inspector-track-badge" class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold bg-[#2563EB] text-white">
+                                    PISTE V1
+                                </span>
+                            </div>
+
+                            <div class="space-y-3.5 text-xs sm:text-sm">
+                                <div>
+                                    <span class="font-mono text-[10px] uppercase text-gray-400 block">Nom du média</span>
+                                    <p id="inspector-clip-name" class="font-mono font-bold text-[#C3F53C] truncate mt-0.5">A001_SHOWREEL_4K.braw</p>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="p-2.5 rounded-xl bg-black/40 border border-white/10">
+                                        <span class="font-mono text-[10px] uppercase text-gray-400 block">In / Out</span>
+                                        <span id="inspector-clip-range" class="font-mono font-bold text-xs">00:00s → 07:00s</span>
+                                    </div>
+                                    <div class="p-2.5 rounded-xl bg-black/40 border border-white/10">
+                                        <span class="font-mono text-[10px] uppercase text-gray-400 block">Codec / Format</span>
+                                        <span id="inspector-clip-codec" class="font-mono font-bold text-xs">Blackmagic RAW</span>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <span class="font-mono text-[10px] uppercase text-gray-400 block mb-1.5">Effets & Traitement appliqués</span>
+                                    <div id="inspector-clip-fx" class="flex flex-wrap gap-1.5">
+                                        <span class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-mono">Étalonnage Rec.709</span>
+                                        <span class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-mono">Speed Ramp 135%</span>
+                                    </div>
+                                </div>
+
+                                <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                                    <span class="font-mono text-[10px] uppercase text-gray-400 block mb-1">Note technique de Daniel</span>
+                                    <p id="inspector-clip-note" class="text-xs text-gray-300 leading-relaxed">
+                                        Plan d'ouverture rythmé calé sur la première frappe de basse avec stabilisation optique.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions rapides sur le clip sélectionné -->
+                        <div class="pt-4 mt-4 border-t border-white/10 flex flex-wrap items-center gap-2">
+                            <button id="nle-split-at-playhead-btn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-[#C3F53C] text-[#111111] font-mono text-xs font-bold hover:brightness-105 active:scale-95 transition-all cursor-pointer">
+                                <span>✂ Couper au curseur</span>
+                            </button>
+                            <button id="nle-reset-timeline-btn" type="button" class="px-3.5 py-2.5 rounded-full border border-white/15 font-mono text-xs text-gray-300 hover:bg-white/10 transition-colors cursor-pointer" title="Réinitialiser les coupes de la timeline">
+                                ↺ Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barre d'Outils & Transport NLE -->
+                <div class="px-4 sm:px-6 py-3 bg-[#1A1A1E] border-b border-white/10 flex flex-wrap items-center justify-between gap-4">
+                    <!-- Outils d'édition (Sélection V / Rasoir C / Aimant N) -->
+                    <div class="flex items-center gap-1.5">
+                        <button id="tool-select-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-xs font-bold bg-[#C3F53C] text-[#111111] transition-all cursor-pointer" title="Outil Sélection (Raccourci: V)">
+                            <span>↖ Sélection (V)</span>
+                        </button>
+                        <button id="tool-razor-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-xs font-bold bg-white/5 text-gray-300 border border-white/10 hover:bg-white/15 transition-all cursor-pointer" title="Outil Rasoir : cliquez sur un clip pour le découper (Raccourci: C)">
+                            <span>✂ Rasoir (C)</span>
+                        </button>
+                        <button id="tool-snap-btn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full font-mono text-xs font-bold bg-[#2563EB]/25 text-[#93C5FD] border border-[#2563EB]/50 transition-all cursor-pointer" title="Magnétisme activé">
+                            <span>🧲 Snap</span>
+                        </button>
+                    </div>
+
+                    <!-- Contrôles de Transport (Début, Image -, Play/Pause, Image +) -->
+                    <div class="flex items-center gap-2">
+                        <button id="nle-rewind-btn" type="button" class="w-9 h-9 rounded-full bg-white/5 border border-white/10 hover:bg-white/15 flex items-center justify-center font-mono text-xs cursor-pointer" title="Retour au début (00:00:00:00)">
+                            ⏮
+                        </button>
+                        <button id="nle-step-back-btn" type="button" class="w-9 h-9 rounded-full bg-white/5 border border-white/10 hover:bg-white/15 flex items-center justify-center font-mono text-xs cursor-pointer" title="Reculer de 1 image">
+                            ◀|
+                        </button>
+                        <button id="nle-play-pause-btn" type="button" class="px-5 h-9 rounded-full bg-[#C3F53C] text-[#111111] font-mono text-xs font-extrabold flex items-center gap-2 hover:scale-105 active:scale-95 transition-all cursor-pointer" title="Lecture / Pause (Barre Espace)">
+                            <span id="nle-play-icon">▶</span>
+                            <span id="nle-play-text">LECTURE</span>
+                        </button>
+                        <button id="nle-step-fwd-btn" type="button" class="w-9 h-9 rounded-full bg-white/5 border border-white/10 hover:bg-white/15 flex items-center justify-center font-mono text-xs cursor-pointer" title="Avancer de 1 image">
+                            |▶
+                        </button>
+                    </div>
+
+                    <!-- Contrôle de Zoom Timeline -->
+                    <div class="flex items-center gap-2 font-mono text-xs text-gray-400">
+                        <span>Zoom</span>
+                        <input id="nle-zoom-slider" type="range" min="70" max="150" value="100" class="w-24 accent-[#C3F53C] cursor-pointer">
+                        <span id="nle-zoom-label" class="w-10 text-right text-gray-200">100%</span>
+                    </div>
+                </div>
+
+                <!-- Zone Multi-Pistes de la Timeline (Règle + V2, V1, A1, A2 + Curseur Chartreuse) -->
+                <div class="overflow-x-auto bg-[#0F0F12]">
+                    <div id="nle-timeline-viewport" class="min-w-[780px] select-none">
+                        
+                        <!-- En-tête Règle Temporelle -->
+                        <div class="flex border-b border-white/10 bg-[#16161A]">
+                            <!-- Colonne En-tête Pistes -->
+                            <div class="w-36 sm:w-44 shrink-0 px-3 py-2 border-r border-white/10 flex items-center justify-between font-mono text-[10px] text-gray-400 uppercase">
+                                <span>Pistes</span>
+                                <span>M / S / 🔒</span>
+                            </div>
+
+                            <!-- Règle graduée cliquable (Scrubbing) -->
+                            <div id="nle-ruler" class="relative flex-1 h-8 cursor-ew-resize overflow-hidden">
+                                <!-- Graduations générées par JS -->
+                                <div id="nle-ruler-ticks" class="absolute inset-0"></div>
+                                <!-- Tête supérieure de la playhead -->
+                                <div id="nle-playhead-cap" class="absolute top-0 -translate-x-1/2 z-30 pointer-events-none" style="left: 0%;">
+                                    <div class="w-3.5 h-3.5 bg-[#C3F53C] rounded-t-sm shadow-md" style="clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Conteneur des 4 Pistes avec ligne verticale de Playhead traversante -->
+                        <div class="relative">
+                            <!-- Ligne verticale de la tête de lecture -->
+                            <div id="nle-playhead-line" class="absolute top-0 bottom-0 left-36 sm:left-44 right-0 pointer-events-none z-20">
+                                <div id="nle-playhead-needle" class="absolute top-0 bottom-0 w-[2px] bg-[#C3F53C] shadow-[0_0_10px_#C3F53C]" style="left: 0%;"></div>
+                            </div>
+
+                            <!-- PISTE V2 : GFX / OVERLAYS -->
+                            <div class="flex border-b border-white/10 h-14 group" data-track-row="V2">
+                                <div class="w-36 sm:w-44 shrink-0 px-3 bg-[#151519] border-r border-white/10 flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-1.5 py-0.5 rounded bg-[#C3F53C]/20 text-[#C3F53C] font-mono text-[11px] font-bold">V2</span>
+                                        <span class="font-mono text-[11px] text-gray-300 truncate">GFX / HUD</span>
+                                    </div>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" data-track="V2" data-action="mute" class="track-ctrl-btn w-5 h-5 rounded text-[10px] font-mono font-bold bg-white/5 text-gray-400 hover:text-white cursor-pointer" title="Masquer la piste V2">M</button>
+                                        <button type="button" data-track="V2" data-action="solo" class="track-ctrl-btn w-5 h-5 rounded text-[10px] font-mono font-bold bg-white/5 text-gray-400 hover:text-white cursor-pointer" title="Solo piste V2">S</button>
+                                        <button type="button" data-track="V2" data-action="lock" class="track-ctrl-btn w-5 h-5 rounded text-[10px] font-mono bg-white/5 text-gray-400 hover:text-white cursor-pointer" title="Verrouiller la piste V2">🔓</button>
+                                    </div>
+                                </div>
+                                <div id="track-lane-V2" class="relative flex-1 bg-[#111114] p-1.5"></div>
+                            </div>
+
+                            <!-- PISTE V1 : VIDÉO PRINCIPALE -->
+                            <div class="flex border-b border-white/10 h-16 group" data-track-row="V1">
+                                <div class="w-36 sm:w-44 shrink-0 px-3 bg-[#151519] border-r border-white/10 flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-1.5 py-0.5 rounded bg-[#2563EB]/30 text-[#93C5FD] font-mono text-[11px] font-bold">V1</span>
+                                        <span class="font-mono text-[11px] text-gray-300 truncate">VIDÉO 4K</span>
+                                    </div>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" data-track="V1" data-action="mute" class="track-ctrl-btn w-5 h-5 rounded text-[10px] font-mono font-bold bg-white/5 text-gray-400 hover:text-white cursor-pointer" title="Masquer la piste V1">M</button>
+                                        <button type="button" data-track="V1" data-action="solo" class="track-ctrl-btn w-5 h-5 rounded text-[10px] font-mono font-bold bg-white/5 text-gray-400 hover:text-white cursor-pointer" title="Solo piste V1">S</button>
+                                        <button type="button" data-track="V1" data-action="lock" class="track-ctrl-btn w-5 h-5 rounded text-[10px] font-mono bg-white/5 text-gray-400 hover:text-white cursor-pointer" title="Verrouiller la piste V1">🔓</button>
+                                    </div>
+                                </div>
+                                <div id="track-lane-V1" class="relative flex-1 bg-[#0E0E11] p-1.5"></div>
+                            </div>
+
+                            <!-- PISTE A1 : VOIX-OFF & SFX -->
+                            <div class="flex border-b border-white/10 h-14 group" data-track-row="A1">
+                                <div class="w-36 sm:w-44 shrink-0 px-3 bg-[#151519] border-r border-white/10 flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[11px] font-bold">A1</span>
+                                        <span class="font-mono text-[11px] text-gray-300 truncate">VOIX / SFX</span>
+                                    </div>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" data-track="A1" data-action="mute" class="track-ctrl-btn w-5 h-5 rounded text-[10px] font-mono font-bold bg-white/5 text-gray-400 hover:text-white cursor-pointer" title="Couper le son A1">M</button>
+                                        <button type="button" data-track="A1" data-action="solo" class="track-ctrl-btn w-5 h-5 rounded text-[10px] font-mono font-bold bg-white/5 text-gray-400 hover:text-white cursor-pointer" title="Solo piste A1">S</button>
+                                        <button type="button" data-track="A1" data-action="lock" class="track-ctrl-btn w-5 h-5 rounded text-[10px] font-mono bg-white/5 text-gray-400 hover:text-white cursor-pointer" title="Verrouiller la piste A1">🔓</button>
+                                    </div>
+                                </div>
+                                <div id="track-lane-A1" class="relative flex-1 bg-[#111114] p-1.5"></div>
+                            </div>
+
+                            <!-- PISTE A2 : MUSIQUE & SOUND DESIGN -->
+                            <div class="flex h-14 group" data-track-row="A2">
+                                <div class="w-36 sm:w-44 shrink-0 px-3 bg-[#151519] border-r border-white/10 flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-mono text-[11px] font-bold">A2</span>
+                                        <span class="font-mono text-[11px] text-gray-300 truncate">MUSIQUE</span>
+                                    </div>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" data-track="A2" data-action="mute" class="track-ctrl-btn w-5 h-5 rounded text-[10px] font-mono font-bold bg-white/5 text-gray-400 hover:text-white cursor-pointer" title="Couper le son A2">M</button>
+                                        <button type="button" data-track="A2" data-action="solo" class="track-ctrl-btn w-5 h-5 rounded text-[10px] font-mono font-bold bg-white/5 text-gray-400 hover:text-white cursor-pointer" title="Solo piste A2">S</button>
+                                        <button type="button" data-track="A2" data-action="lock" class="track-ctrl-btn w-5 h-5 rounded text-[10px] font-mono bg-white/5 text-gray-400 hover:text-white cursor-pointer" title="Verrouiller la piste A2">🔓</button>
+                                    </div>
+                                </div>
+                                <div id="track-lane-A2" class="relative flex-1 bg-[#0E0E11] p-1.5"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Barre de statut inférieure NLE -->
+                <div class="px-4 sm:px-6 py-2.5 bg-[#18181B] border-t border-white/10 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-gray-400">
+                    <span id="nle-status-message">● Prêt — Cliquez sur un clip pour l'inspecter ou lancez la lecture.</span>
+                    <span>Durée séquence : 00:00:24:00 (24s)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             3. COMPÉTENCES INFORMATIQUES (ACCORDÉON ÉDITORIAL NUMÉROTÉ 01 - 04)
+             ===================================================================== -->
+        <section id="competences" class="max-w-7xl mx-auto px-4 sm:px-8 py-20 sm:py-28">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal">
+                <div>
+                    <span class="font-mono text-xs uppercase tracking-widest text-muted-dynamic block mb-3">
+                        [ 01 — SAVOIRS TECHNIQUES ]
+                    </span>
+                    <h2 class="text-4xl sm:text-5xl md:text-6xl font-extrabold uppercase tracking-tightest leading-none">
+                        Compétences<br>Informatiques
+                    </h2>
+                </div>
+                <p class="text-muted-dynamic max-w-md text-sm sm:text-base">
+                    Cliquez sur chaque domaine pour explorer les outils, logiciels et notions informatiques que je pratique au quotidien.
+                </p>
+            </div>
+
+            <!-- Liste accordéon style TinyWins -->
+            <div class="border-t editorial-border divide-y editorial-border" id="skills-accordion">
+                
+                <!-- Item 01 : Montage Vidéo -->
+                <div class="accordion-item active py-7 sm:py-9 cursor-pointer group reveal">
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="flex items-baseline gap-5 sm:gap-10">
+                            <span class="font-mono text-sm sm:text-base font-bold text-[#2563EB]">01</span>
+                            <h3 class="text-2xl sm:text-4xl font-extrabold tracking-tight group-hover:translate-x-2 transition-transform">
+                                Montage Vidéo & Post-Production
+                            </h3>
+                        </div>
+                        <span class="w-10 h-10 rounded-full border editorial-border flex items-center justify-center font-mono text-lg group-hover:bg-[#C3F53C] group-hover:text-[#111111] transition-colors shrink-0 accordion-icon">
+                            −
+                        </span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-inner">
+                            <div class="pt-6 pl-9 sm:pl-16 grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="editorial-card rounded-2xl p-5">
+                                    <p class="font-mono text-xs uppercase text-muted-dynamic mb-2">Logiciels maîtrisés</p>
+                                    <p class="font-bold text-base">DaVinci Resolve (maîtrisé), CapCut Desktop / Mobile</p>
+                                </div>
+                                <div class="editorial-card rounded-2xl p-5">
+                                    <p class="font-mono text-xs uppercase text-muted-dynamic mb-2">Techniques & Motion Design</p>
+                                    <p class="font-bold text-base">Dérushage, étalonnage colorimétrique, sound design & bases en motion design</p>
+                                </div>
+                                <div class="editorial-card rounded-2xl p-5">
+                                    <p class="font-mono text-xs uppercase text-muted-dynamic mb-2">Diffusion & Codecs</p>
+                                    <p class="font-bold text-base">Formats 16:9 (YouTube) & 9:16 (Shorts/Reels), H.264/H.265, bitrates</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item 02 : Cybersécurité & Réseaux -->
+                <div class="accordion-item py-7 sm:py-9 cursor-pointer group reveal">
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="flex items-baseline gap-5 sm:gap-10">
+                            <span class="font-mono text-sm sm:text-base font-bold text-[#2563EB]">02</span>
+                            <h3 class="text-2xl sm:text-4xl font-extrabold tracking-tight group-hover:translate-x-2 transition-transform">
+                                Cybersécurité & Réseaux (Bases)
+                            </h3>
+                        </div>
+                        <span class="w-10 h-10 rounded-full border editorial-border flex items-center justify-center font-mono text-lg group-hover:bg-[#C3F53C] group-hover:text-[#111111] transition-colors shrink-0 accordion-icon">
+                            +
+                        </span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-inner">
+                            <div class="pt-6 pl-9 sm:pl-16 grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="editorial-card rounded-2xl p-5">
+                                    <p class="font-mono text-xs uppercase text-muted-dynamic mb-2">Systèmes d'exploitation</p>
+                                    <p class="font-bold text-base">Windows 10/11, Linux (Ubuntu, initiation Kali Linux & ligne de commande)</p>
+                                </div>
+                                <div class="editorial-card rounded-2xl p-5">
+                                    <p class="font-mono text-xs uppercase text-muted-dynamic mb-2">Réseaux & Analyse</p>
+                                    <p class="font-bold text-base">Modèle OSI, TCP/IP, DNS, pare-feu (UFW), lecture de trames Wireshark</p>
+                                </div>
+                                <div class="editorial-card rounded-2xl p-5">
+                                    <p class="font-mono text-xs uppercase text-muted-dynamic mb-2">Défense & Prévention</p>
+                                    <p class="font-bold text-base">Détection de phishing, gestion des droits, chiffrement & sauvegardes 3-2-1</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item 03 : Développement Web & Sécurité -->
+                <div class="accordion-item py-7 sm:py-9 cursor-pointer group reveal">
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="flex items-baseline gap-5 sm:gap-10">
+                            <span class="font-mono text-sm sm:text-base font-bold text-[#2563EB]">03</span>
+                            <h3 class="text-2xl sm:text-4xl font-extrabold tracking-tight group-hover:translate-x-2 transition-transform">
+                                Développement Web & Sécurité Applicative
+                            </h3>
+                        </div>
+                        <span class="w-10 h-10 rounded-full border editorial-border flex items-center justify-center font-mono text-lg group-hover:bg-[#C3F53C] group-hover:text-[#111111] transition-colors shrink-0 accordion-icon">
+                            +
+                        </span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-inner">
+                            <div class="pt-6 pl-9 sm:pl-16 grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="editorial-card rounded-2xl p-5">
+                                    <p class="font-mono text-xs uppercase text-muted-dynamic mb-2">Langages Front-End</p>
+                                    <p class="font-bold text-base">HTML5 sémantique, CSS3 (Flexbox, Grid, Tailwind), JavaScript ES6+</p>
+                                </div>
+                                <div class="editorial-card rounded-2xl p-5">
+                                    <p class="font-mono text-xs uppercase text-muted-dynamic mb-2">Notions de Sécurité Web</p>
+                                    <p class="font-bold text-base">Validation des formulaires, sensibilisation aux failles XSS & injections</p>
+                                </div>
+                                <div class="editorial-card rounded-2xl p-5">
+                                    <p class="font-mono text-xs uppercase text-muted-dynamic mb-2">Environnement</p>
+                                    <p class="font-bold text-base">VS Code, Git / GitHub, inspecteur réseau navigateur (DevTools)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item 04 : Environnement Matériel & Workflow -->
+                <div class="accordion-item py-7 sm:py-9 cursor-pointer group reveal">
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="flex items-baseline gap-5 sm:gap-10">
+                            <span class="font-mono text-sm sm:text-base font-bold text-[#2563EB]">04</span>
+                            <h3 class="text-2xl sm:text-4xl font-extrabold tracking-tight group-hover:translate-x-2 transition-transform">
+                                Organisation, Hardware & Hygiène Numérique
+                            </h3>
+                        </div>
+                        <span class="w-10 h-10 rounded-full border editorial-border flex items-center justify-center font-mono text-lg group-hover:bg-[#C3F53C] group-hover:text-[#111111] transition-colors shrink-0 accordion-icon">
+                            +
+                        </span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-inner">
+                            <div class="pt-6 pl-9 sm:pl-16 grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="editorial-card rounded-2xl p-5">
+                                    <p class="font-mono text-xs uppercase text-muted-dynamic mb-2">Gestion des accès</p>
+                                    <p class="font-bold text-base">Bitwarden / KeePass, authentification multi-facteurs (2FA / FIDO2)</p>
+                                </div>
+                                <div class="editorial-card rounded-2xl p-5">
+                                    <p class="font-mono text-xs uppercase text-muted-dynamic mb-2">Virtualisation</p>
+                                    <p class="font-bold text-base">Création de machines virtuelles (VirtualBox) pour tester Linux en sécurité</p>
+                                </div>
+                                <div class="editorial-card rounded-2xl p-5">
+                                    <p class="font-mono text-xs uppercase text-muted-dynamic mb-2">Stockage & Rushs</p>
+                                    <p class="font-bold text-base">Arborescence stricte de projets, proxy vidéo et sauvegarde chiffrée</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             4. NOTIONS & PROJETS RÉALISÉS (GRILLE ÉDITORIALE ASYMÉTRIQUE TINYWIN)
+             ===================================================================== -->
+        <section id="projets" class="max-w-7xl mx-auto px-4 sm:px-8 py-20 sm:py-28 border-t editorial-border">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal">
+                <div>
+                    <span class="font-mono text-xs uppercase tracking-widest text-muted-dynamic block mb-3">
+                        [ 02 — RÉALISATIONS & APPRENTISSAGES ]
+                    </span>
+                    <h2 class="text-4xl sm:text-5xl md:text-6xl font-extrabold uppercase tracking-tightest leading-none">
+                        Notions &<br>Projets Réalisés
+                    </h2>
+                </div>
+                <p class="text-muted-dynamic max-w-md text-sm sm:text-base">
+                    Chaque projet met en pratique des concepts concrets acquis en montage vidéo, en cybersécurité et en développement web.
+                </p>
+            </div>
+
+            <!-- Grille 2 colonnes façon études de cas TinyWins -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
+                
+                <!-- Projet 01 : Vidéo -->
+                <article class="editorial-card rounded-[2rem] overflow-hidden flex flex-col justify-between group hover:-translate-y-1.5 reveal">
+                    <!-- Visuel graphique vectoriel style timeline vidéo -->
+                    <div class="h-60 sm:h-72 bg-[#111111] text-[#F6F5F0] p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+                        <div class="flex items-center justify-between z-10">
+                            <span class="px-3.5 py-1 rounded-full text-xs font-mono font-bold uppercase bg-[#C3F53C] text-[#111111]">
+                                Montage Vidéo
+                            </span>
+                            <span class="font-mono text-xs text-gray-400">00:01:45:12</span>
+                        </div>
+                        <!-- Illustration Timeline interactive -->
+                        <div class="my-auto space-y-2.5 z-10">
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono text-[10px] text-gray-400 w-8">V2</span>
+                                <div class="h-5 rounded-md bg-[#2563EB] w-2/3 ml-12 opacity-90 group-hover:translate-x-2 transition-transform"></div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono text-[10px] text-gray-400 w-8">V1</span>
+                                <div class="h-6 rounded-md bg-[#C3F53C] w-full opacity-95"></div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono text-[10px] text-gray-400 w-8">A1</span>
+                                <div class="h-5 rounded-md bg-white/20 w-5/6"></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs font-mono text-gray-400 z-10">
+                            <span>DAVINCI RESOLVE • REC.709</span>
+                            <span>60 FPS</span>
+                        </div>
+                    </div>
+
+                    <div class="p-6 sm:p-8 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">
+                                Showreel & Montages Dynamiques
+                            </h3>
+                            <p class="text-muted-dynamic text-sm sm:text-base leading-relaxed mb-6">
+                                Conception d'une bande-démo rythmée combinant coupes sur le tempo (cut on beat), transitions fluides, sound design immersif et harmonisation des couleurs.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t editorial-border">
+                            <span class="font-mono text-xs uppercase font-bold block mb-2 text-[#2563EB]">Notions acquises :</span>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 rounded-full text-xs font-medium border editorial-border">Keyframes</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-medium border editorial-border">Courbes de vitesse (Speed Ramp)</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-medium border editorial-border">Étalonnage & Pistes audio</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Projet 02 : Cybersécurité -->
+                <article class="editorial-card rounded-[2rem] overflow-hidden flex flex-col justify-between group hover:-translate-y-1.5 reveal">
+                    <!-- Visuel graphique terminal cyber -->
+                    <div class="h-60 sm:h-72 bg-[#1D2432] text-[#F6F5F0] p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+                        <div class="flex items-center justify-between z-10">
+                            <span class="px-3.5 py-1 rounded-full text-xs font-mono font-bold uppercase bg-[#2563EB] text-white">
+                                Cybersécurité
+                            </span>
+                            <span class="font-mono text-xs text-[#C3F53C]">SHA-256 VERIFIED</span>
+                        </div>
+                        <div class="my-auto font-mono text-xs sm:text-sm space-y-1.5 text-gray-200 z-10">
+                            <p class="text-[#C3F53C]">$ ./audit-password.sh --check-entropy</p>
+                            <p class="text-gray-400">[+] Calcul de l'entropie : 78 bits (Robuste)</p>
+                            <p class="text-gray-400">[+] Empreinte SHA-256 générée avec sel</p>
+                            <p class="text-white">[✓] Conforme aux recommandations ANSSI</p>
+                        </div>
+                        <div class="flex items-center justify-between text-xs font-mono text-gray-400 z-10">
+                            <span>SENSIBILISATION & CRYPTOGRAPHIE</span>
+                            <span>LAB CYBER</span>
+                        </div>
+                    </div>
+
+                    <div class="p-6 sm:p-8 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">
+                                Audit de Mots de Passe & Sensibilisation
+                            </h3>
+                            <p class="text-muted-dynamic text-sm sm:text-base leading-relaxed mb-6">
+                                Création d'un guide pratique et d'un outil d'évaluation illustrant la résistance d'un mot de passe face aux attaques par dictionnaire et force brute.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t editorial-border">
+                            <span class="font-mono text-xs uppercase font-bold block mb-2 text-[#2563EB]">Notions acquises :</span>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 rounded-full text-xs font-medium border editorial-border">Hachage SHA-256</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-medium border editorial-border">Entropie</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-medium border editorial-border">Force brute & Règles ANSSI</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Projet 03 : Web & Sécurité -->
+                <article class="editorial-card rounded-[2rem] overflow-hidden flex flex-col justify-between group hover:-translate-y-1.5 reveal">
+                    <div class="h-60 sm:h-72 bg-[#E9E7DF] text-[#111111] p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3.5 py-1 rounded-full text-xs font-mono font-bold uppercase bg-[#111111] text-[#F6F5F0]">
+                                Web & Sécurité
+                            </span>
+                            <span class="font-mono text-xs font-bold">HTML / CSS / JS</span>
+                        </div>
+                        <div class="my-auto">
+                            <div class="text-3xl sm:text-4xl font-extrabold tracking-tightest uppercase leading-tight">
+                                Interface Éditoriale &<br>Fond Vidéo Dynamique
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs font-mono text-[#5C5C58]">
+                            <span>RESPONSIVE DESIGN</span>
+                            <span>ZERO-XSS DOM</span>
+                        </div>
+                    </div>
+
+                    <div class="p-6 sm:p-8 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">
+                                Portfolio Personnel Interactif
+                            </h3>
+                            <p class="text-muted-dynamic text-sm sm:text-base leading-relaxed mb-6">
+                                Développement d'un site vitrine moderne intégrant un lecteur vidéo d'arrière-plan contrôlable par l'utilisateur et une manipulation sécurisée du DOM.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t editorial-border">
+                            <span class="font-mono text-xs uppercase font-bold block mb-2 text-[#2563EB]">Notions acquises :</span>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 rounded-full text-xs font-medium border editorial-border">DOM JavaScript</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-medium border editorial-border">CSS Grid & Flexbox</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-medium border editorial-border">Prévention XSS de base</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Projet 04 : Réseau & Linux -->
+                <article class="editorial-card rounded-[2rem] overflow-hidden flex flex-col justify-between group hover:-translate-y-1.5 reveal">
+                    <div class="h-60 sm:h-72 bg-[#2563EB] text-white p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3.5 py-1 rounded-full text-xs font-mono font-bold uppercase bg-white text-[#111111]">
+                                Système & Réseau
+                            </span>
+                            <span class="font-mono text-xs">LINUX / WIRESHARK</span>
+                        </div>
+                        <div class="my-auto space-y-2 font-mono text-xs sm:text-sm">
+                            <div class="bg-black/25 rounded-xl p-3.5 backdrop-blur-sm">
+                                <p>sudo ufw default deny incoming</p>
+                                <p>sudo chmod 600 ~/.ssh/authorized_keys</p>
+                                <p class="text-[#C3F53C] mt-1">→ Surface d'attaque réduite</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs font-mono text-blue-100">
+                            <span>DURCISSEMENT POSTE</span>
+                            <span>ANALYSE PAQUETS</span>
+                        </div>
+                    </div>
+
+                    <div class="p-6 sm:p-8 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">
+                                Analyse de Trafic & Sécurisation Linux
+                            </h3>
+                            <p class="text-muted-dynamic text-sm sm:text-base leading-relaxed mb-6">
+                                Travaux pratiques sur machine virtuelle : observation des protocoles HTTP/DNS avec Wireshark et configuration des permissions utilisateurs sous Ubuntu.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t editorial-border">
+                            <span class="font-mono text-xs uppercase font-bold block mb-2 text-[#2563EB]">Notions acquises :</span>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 rounded-full text-xs font-medium border editorial-border">Capture Wireshark</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-medium border editorial-border">Permissions chmod / chown</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-medium border editorial-border">Pare-feu UFW</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             5. CE QUE JE SUIS DÉSORMAIS CAPABLE DE FAIRE
+             ===================================================================== -->
+        <section id="capacites" class="max-w-7xl mx-auto px-4 sm:px-8 py-20 sm:py-28 border-t editorial-border">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                <!-- Colonne titre sticky -->
+                <div class="lg:col-span-5 lg:sticky lg:top-28 reveal">
+                    <span class="font-mono text-xs uppercase tracking-widest text-muted-dynamic block mb-3">
+                        [ 03 — VALEUR AJOUTÉE ]
+                    </span>
+                    <h2 class="text-4xl sm:text-5xl font-extrabold uppercase tracking-tightest leading-[1.02] mb-6">
+                        Ce que je suis désormais capable de faire
+                    </h2>
+                    <p class="text-muted-dynamic text-base leading-relaxed mb-6">
+                        Grâce à l'alliance de la création vidéo et de mes acquis en cybersécurité, je peux mener des projets visuels aboutis tout en appliquant des réflexes numériques fiables.
+                    </p>
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#C3F53C] text-[#111111] font-mono text-xs font-bold uppercase">
+                        <span>✓ Opérationnel & Évolutif</span>
+                    </div>
+                </div>
+
+                <!-- Colonne liste des capacités -->
+                <div class="lg:col-span-7 space-y-6">
+                    <!-- Capacité 1 -->
+                    <div class="editorial-card rounded-3xl p-7 sm:p-9 reveal">
+                        <div class="flex items-start gap-4 sm:gap-6">
+                            <span class="w-11 h-11 rounded-full bg-[#C3F53C] text-[#111111] font-mono font-bold text-sm flex items-center justify-center shrink-0">
+                                01
+                            </span>
+                            <div>
+                                <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight mb-2">
+                                    Produire une vidéo complète de A à Z
+                                </h3>
+                                <p class="text-muted-dynamic text-sm sm:text-base leading-relaxed">
+                                    Transformer des rushs bruts en une vidéo dynamique prête pour la diffusion : structure narrative, découpage précis, habillage graphique, étalonnage colorimétrique et équilibrage sonore.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Capacité 2 -->
+                    <div class="editorial-card rounded-3xl p-7 sm:p-9 reveal">
+                        <div class="flex items-start gap-4 sm:gap-6">
+                            <span class="w-11 h-11 rounded-full bg-[#111111] text-[#F6F5F0] font-mono font-bold text-sm flex items-center justify-center shrink-0">
+                                02
+                            </span>
+                            <div>
+                                <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight mb-2">
+                                    Sécuriser un poste de travail et protéger ses données
+                                </h3>
+                                <p class="text-muted-dynamic text-sm sm:text-base leading-relaxed">
+                                    Mettre en place une hygiène numérique solide : gestion des mots de passe forts et du 2FA, configuration des permissions sous Windows/Linux, détection des tentatives de phishing et sauvegardes chiffrées.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Capacité 3 -->
+                    <div class="editorial-card rounded-3xl p-7 sm:p-9 reveal">
+                        <div class="flex items-start gap-4 sm:gap-6">
+                            <span class="w-11 h-11 rounded-full bg-[#2563EB] text-white font-mono font-bold text-sm flex items-center justify-center shrink-0">
+                                03
+                            </span>
+                            <div>
+                                <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight mb-2">
+                                    Diagnostiquer un réseau local & coder une interface web
+                                </h3>
+                                <p class="text-muted-dynamic text-sm sm:text-base leading-relaxed">
+                                    Identifier les équipements et flux d'un réseau local, analyser des captures de paquets simples, et concevoir des pages web responsives en HTML, CSS et JavaScript.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             6. SECTION CLOSING CTA STYLE TINYWIN ("COLLABORONS ENSEMBLE")
+             ===================================================================== -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-8 pb-20 sm:pb-28 reveal">
+            <div class="rounded-[2.5rem] bg-[#111111] text-[#F6F5F0] p-8 sm:p-14 md:p-20 relative overflow-hidden">
+                <!-- Accent décoratif chartreuse -->
+                <div class="w-64 h-64 rounded-full bg-[#C3F53C]/20 blur-3xl absolute -top-20 -right-20 pointer-events-none"></div>
+
+                <div class="max-w-3xl relative z-10">
+                    <span class="inline-block px-4 py-1.5 rounded-full bg-[#C3F53C] text-[#111111] font-mono text-xs font-bold uppercase mb-6">
+                        Prêt pour de nouveaux défis
+                    </span>
+                    <h2 class="text-4xl sm:text-6xl md:text-7xl font-extrabold uppercase tracking-tightest leading-[0.96] mb-6">
+                        Créons &<br>Sécurisons Ensemble.
+                    </h2>
+                    <p class="text-gray-300 text-base sm:text-xl leading-relaxed mb-10 max-w-xl">
+                        Un projet de montage vidéo à dynamiser ou un échange autour de la cybersécurité junior ? Contactez-moi directement.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-4">
+                        <button id="copy-email-btn" type="button" class="inline-flex items-center gap-3 px-7 py-4 rounded-full bg-[#C3F53C] text-[#111111] font-bold text-sm sm:text-base hover:scale-[1.03] active:scale-95 transition-all cursor-pointer">
+                            <span>daniel.ricolson.edit@exemple.com</span>
+                            <span id="copy-badge" class="px-2.5 py-0.5 rounded-full bg-[#111111] text-[#F6F5F0] font-mono text-xs">
+                                Copier
+                            </span>
+                        </button>
+                        <a href="#top" class="inline-flex items-center gap-2 px-6 py-4 rounded-full border border-white/20 text-sm font-semibold hover:bg-white/10 transition-colors">
+                            ↑ Haut de page
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         FOOTER ÉDITORIAL
+         ===================================================================== -->
+    <footer class="border-t editorial-border py-10 px-4 sm:px-8">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-dynamic">
+            <div class="font-extrabold text-[#111111] dark:text-inherit">
+                Daniel Jean Ricolson® — <span class="font-normal text-muted-dynamic">Monteur Vidéo Autodidacte & Cybersécurité Junior</span>
+            </div>
+            <div class="font-mono text-xs">
+                © 2026 • Conçu avec HTML, Tailwind CSS & JavaScript
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         JAVASCRIPT : MODE CINÉMA VIDÉO, IMPORT .MP4, ACCORDÉON & ANIMATIONS
+         ===================================================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Gestion de l'arrière-plan vidéo animé & Mode Cinéma
+            const body = document.body;
+            const toggleVideoBtn = document.getElementById('toggle-video-btn');
+            const videoBtnLabel = document.getElementById('video-btn-label');
+            const videoStatusDot = document.getElementById('video-status-dot');
+            const heroReelBtn = document.getElementById('hero-reel-btn');
+            const heroReelIcon = document.getElementById('hero-reel-icon');
+            const heroReelText = document.getElementById('hero-reel-text');
+
+            const bgVideo = document.getElementById('bg-video-element');
+            const bgVideoSource = document.getElementById('bg-video-source');
+            const bgTintOverlay = document.getElementById('bg-tint-overlay');
+            const canvas = document.getElementById('editorial-motion-canvas');
+            const ctx = canvas.getContext('2d');
+
+            const customVideoInput = document.getElementById('custom-video-input');
+            const customVideoInputMobile = document.getElementById('custom-video-input-mobile');
+            const drawerVideoUpload = document.getElementById('drawer-video-upload');
+
+            // Éléments du Gestionnaire de Média (IndexedDB)
+            const openMediaManagerBtn = document.getElementById('open-media-manager-btn');
+            const openMediaManagerMobileBtn = document.getElementById('open-media-manager-mobile-btn');
+            const closeMediaManagerBtn = document.getElementById('close-media-manager-btn');
+            const mediaManagerBackdrop = document.getElementById('media-manager-backdrop');
+            const mediaManagerDrawer = document.getElementById('media-manager-drawer');
+            const mediaSavedIndicator = document.getElementById('media-saved-indicator');
+
+            const dbStatusBadge = document.getElementById('db-status-badge');
+            const dbVideoMeta = document.getElementById('db-video-meta');
+            const dbEmptyState = document.getElementById('db-empty-state');
+            const dbMetaName = document.getElementById('db-meta-name');
+            const dbMetaSize = document.getElementById('db-meta-size');
+            const dbMetaType = document.getElementById('db-meta-type');
+            const dbMetaDate = document.getElementById('db-meta-date');
+            const dbStorageEstimate = document.getElementById('db-storage-estimate');
+            const dbStorageBar = document.getElementById('db-storage-bar');
+
+            const overlayOpacitySlider = document.getElementById('overlay-opacity-slider');
+            const overlayOpacityValue = document.getElementById('overlay-opacity-value');
+            const autoplayToggleBtn = document.getElementById('autoplay-toggle-btn');
+            const drawerToggleCinemaBtn = document.getElementById('drawer-toggle-cinema-btn');
+            const drawerToggleCinemaLabel = document.getElementById('drawer-toggle-cinema-label');
+            const deleteSavedVideoBtn = document.getElementById('delete-saved-video-btn');
+            const toastContainer = document.getElementById('toast-container');
+
+            // Constantes de persistance
+            const DB_NAME = 'PortfolioMediaDB';
+            const DB_VERSION = 1;
+            const STORE_NAME = 'backgroundVideos';
+            const VIDEO_KEY = 'activeBackground';
+            const PREFS_KEY = 'daniel_portfolio_video_prefs_v1';
+
+            const defaultVideoSrc = bgVideoSource.getAttribute('src');
+            let currentObjectURL = null;
+
+            // Préférences sauvegardées dans localStorage
+            let prefs = {
+                cinemaMode: false,
+                overlayOpacity: 65,
+                autoplay: true
+            };
+
+            try {
+                const storedPrefs = localStorage.getItem(PREFS_KEY);
+                if (storedPrefs) {
+                    prefs = { ...prefs, ...JSON.parse(storedPrefs) };
+                }
+            } catch (e) {
+                console.warn('Impossible de lire les préférences localStorage :', e);
+            }
+
+            function savePrefs() {
+                try {
+                    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+                } catch (e) {
+                    console.warn('Impossible de sauvegarder les préférences localStorage :', e);
+                }
+            }
+
+            // Notifications discrètes (Toasts chartreuse / noir)
+            function showToast(message, type = 'success') {
+                const toast = document.createElement('div');
+                const colorClasses = type === 'danger'
+                    ? 'bg-red-600 text-white border-red-400/50'
+                    : 'bg-[#111111] text-[#C3F53C] border-[#C3F53C]/40';
+                toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl font-mono text-xs font-bold flex items-center gap-2.5 transition-all duration-300 translate-y-4 opacity-0 ${colorClasses}`;
+                toast.textContent = message;
+                toastContainer.appendChild(toast);
+
+                requestAnimationFrame(() => {
+                    toast.classList.remove('translate-y-4', 'opacity-0');
+                });
+
+                setTimeout(() => {
+                    toast.classList.add('translate-y-2', 'opacity-0');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3200);
+            }
+
+            // Helpers IndexedDB
+            function openMediaDB() {
+                return new Promise((resolve, reject) => {
+                    if (!('indexedDB' in window)) {
+                        reject(new Error('IndexedDB non supporté par ce navigateur.'));
+                        return;
+                    }
+                    const request = indexedDB.open(DB_NAME, DB_VERSION);
+                    request.onupgradeneeded = (event) => {
+                        const db = event.target.result;
+                        if (!db.objectStoreNames.contains(STORE_NAME)) {
+                            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                        }
+                    };
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            async function saveVideoToDB(file) {
+                const db = await openMediaDB();
+                const record = {
+                    id: VIDEO_KEY,
+                    blob: file,
+                    name: file.name,
+                    size: file.size,
+                    type: file.type || 'video/mp4',
+                    savedAt: new Date().toISOString()
+                };
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(STORE_NAME);
+                    store.put(record);
+                    tx.oncomplete = () => resolve(record);
+                    tx.onerror = () => reject(tx.error);
+                });
+            }
+
+            async function getVideoFromDB() {
+                const db = await openMediaDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readonly');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.get(VIDEO_KEY);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error);
+                });
+            }
+
+            async function deleteVideoFromDB() {
+                const db = await openMediaDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(STORE_NAME);
+                    store.delete(VIDEO_KEY);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            }
+
+            async function updateStorageEstimateUI() {
+                if (navigator.storage && navigator.storage.estimate) {
+                    try {
+                        const { usage = 0, quota = 1 } = await navigator.storage.estimate();
+                        const usageMB = (usage / (1024 * 1024)).toFixed(2);
+                        const quotaGB = (quota / (1024 * 1024 * 1024)).toFixed(1);
+                        const pct = Math.min(100, Math.max(2, (usage / quota) * 100));
+                        dbStorageEstimate.textContent = `${usageMB} Mo / ${quotaGB} Go`;
+                        dbStorageBar.style.width = `${pct}%`;
+                    } catch {
+                        dbStorageEstimate.textContent = 'Indisponible';
+                    }
+                } else {
+                    dbStorageEstimate.textContent = 'API non supportée';
+                }
+            }
+
+            function updateMediaDrawerUI(record) {
+                if (record) {
+                    const sizeMB = (record.size / (1024 * 1024)).toFixed(2);
+                    const formattedDate = new Date(record.savedAt).toLocaleString('fr-FR', {
+                        day: '2-digit', month: '2-digit', year: 'numeric',
+                        hour: '2-digit', minute: '2-digit'
+                    });
+
+                    dbStatusBadge.textContent = 'Vidéo sauvegardée';
+                    dbStatusBadge.className = 'px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold bg-[#C3F53C] text-[#111111]';
+                    dbMetaName.textContent = record.name;
+                    dbMetaSize.textContent = `${sizeMB} Mo`;
+                    dbMetaType.textContent = record.type;
+                    dbMetaDate.textContent = formattedDate;
+
+                    dbVideoMeta.classList.remove('hidden');
+                    dbEmptyState.classList.add('hidden');
+                    deleteSavedVideoBtn.disabled = false;
+
+                    mediaSavedIndicator.classList.remove('bg-gray-400');
+                    mediaSavedIndicator.classList.add('bg-[#C3F53C]');
+                } else {
+                    dbStatusBadge.textContent = 'Aucune sauvegarde';
+                    dbStatusBadge.className = 'px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold bg-white/10 text-gray-300';
+                    dbVideoMeta.classList.add('hidden');
+                    dbEmptyState.classList.remove('hidden');
+                    deleteSavedVideoBtn.disabled = true;
+
+                    mediaSavedIndicator.classList.remove('bg-[#C3F53C]');
+                    mediaSavedIndicator.classList.add('bg-gray-400');
+                }
+                updateStorageEstimateUI();
+            }
+
+            // Ouverture / Fermeture du tiroir Gestionnaire de Média
+            function openMediaDrawer() {
+                mediaManagerBackdrop.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    mediaManagerBackdrop.classList.remove('opacity-0');
+                    mediaManagerDrawer.classList.remove('translate-x-full');
+                });
+                updateStorageEstimateUI();
+            }
+
+            function closeMediaDrawer() {
+                mediaManagerBackdrop.classList.add('opacity-0');
+                mediaManagerDrawer.classList.add('translate-x-full');
+                setTimeout(() => {
+                    mediaManagerBackdrop.classList.add('hidden');
+                }, 300);
+            }
+
+            if (openMediaManagerBtn) openMediaManagerBtn.addEventListener('click', openMediaDrawer);
+            if (openMediaManagerMobileBtn) {
+                openMediaManagerMobileBtn.addEventListener('click', () => {
+                    mobileNavDrawer.classList.add('hidden');
+                    openMediaDrawer();
+                });
+            }
+            closeMediaManagerBtn.addEventListener('click', closeMediaDrawer);
+            mediaManagerBackdrop.addEventListener('click', closeMediaDrawer);
+
+            let isCinemaVideoOn = false;
+            let videoLoaded = false;
+
+            function applyOverlayOpacity() {
+                overlayOpacitySlider.value = prefs.overlayOpacity;
+                overlayOpacityValue.textContent = `${prefs.overlayOpacity}%`;
+                if (isCinemaVideoOn) {
+                    bgTintOverlay.style.backgroundColor = `rgba(12, 13, 16, ${prefs.overlayOpacity / 100})`;
+                } else {
+                    bgTintOverlay.style.backgroundColor = 'rgba(246, 245, 240, 0.90)';
+                }
+            }
+
+            function updateAutoplayUI() {
+                autoplayToggleBtn.textContent = prefs.autoplay ? 'ON' : 'OFF';
+                autoplayToggleBtn.className = prefs.autoplay
+                    ? 'px-3.5 py-1.5 rounded-full font-mono text-xs font-bold bg-[#C3F53C] text-[#111111] transition-all cursor-pointer'
+                    : 'px-3.5 py-1.5 rounded-full font-mono text-xs font-bold bg-white/10 text-gray-300 transition-all cursor-pointer';
+            }
+
+            overlayOpacitySlider.addEventListener('input', (e) => {
+                prefs.overlayOpacity = Number(e.target.value);
+                applyOverlayOpacity();
+                savePrefs();
+            });
+
+            autoplayToggleBtn.addEventListener('click', () => {
+                prefs.autoplay = !prefs.autoplay;
+                updateAutoplayUI();
+                savePrefs();
+                showToast(`Lecture automatique : ${prefs.autoplay ? 'ON' : 'OFF'}`);
+            });
+
+            // Vérifier si la vidéo distante charge correctement
+            bgVideo.addEventListener('loadeddata', () => {
+                videoLoaded = true;
+                if (isCinemaVideoOn) {
+                    bgVideo.classList.remove('opacity-0');
+                    bgVideo.classList.add('opacity-100');
+                }
+            });
+
+            bgVideo.addEventListener('error', () => {
+                videoLoaded = false;
+            });
+
+            function setCinemaMode(enabled, persist = true) {
+                isCinemaVideoOn = enabled;
+                if (persist) {
+                    prefs.cinemaMode = enabled;
+                    savePrefs();
+                }
+
+                if (isCinemaVideoOn) {
+                    body.classList.add('cinema-mode');
+                    applyOverlayOpacity();
+
+                    if (prefs.autoplay) {
+                        bgVideo.play().catch(() => {});
+                    }
+                    if (videoLoaded) {
+                        bgVideo.classList.remove('opacity-0');
+                        bgVideo.classList.add('opacity-100');
+                    }
+
+                    videoBtnLabel.textContent = 'Fond Vidéo : ON';
+                    videoStatusDot.classList.remove('bg-gray-400');
+                    videoStatusDot.classList.add('bg-[#C3F53C]', 'animate-ping');
+
+                    heroReelIcon.textContent = '❚❚';
+                    heroReelText.textContent = 'Mode Cinéma Actif (Désactiver)';
+                    drawerToggleCinemaLabel.textContent = 'Désactiver le fond vidéo';
+                } else {
+                    body.classList.remove('cinema-mode');
+                    applyOverlayOpacity();
+
+                    bgVideo.pause();
+                    bgVideo.classList.remove('opacity-100');
+                    bgVideo.classList.add('opacity-0');
+
+                    videoBtnLabel.textContent = 'Fond Vidéo : OFF';
+                    videoStatusDot.classList.remove('bg-[#C3F53C]', 'animate-ping');
+                    videoStatusDot.classList.add('bg-gray-400');
+
+                    heroReelIcon.textContent = '▶';
+                    heroReelText.textContent = 'Activer le Mode Cinéma';
+                    drawerToggleCinemaLabel.textContent = 'Activer le fond vidéo';
+                }
+            }
+
+            toggleVideoBtn.addEventListener('click', () => setCinemaMode(!isCinemaVideoOn));
+            heroReelBtn.addEventListener('click', () => setCinemaMode(!isCinemaVideoOn));
+            drawerToggleCinemaBtn.addEventListener('click', () => setCinemaMode(!isCinemaVideoOn));
+
+            function applyVideoBlob(blob) {
+                if (currentObjectURL) {
+                    URL.revokeObjectURL(currentObjectURL);
+                }
+                currentObjectURL = URL.createObjectURL(blob);
+                bgVideoSource.src = currentObjectURL;
+                bgVideo.load();
+                videoLoaded = true;
+            }
+
+            // Importer et sauvegarder un fichier .mp4 / .webm dans IndexedDB
+            async function handleLocalVideoUpload(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                try {
+                    const record = await saveVideoToDB(file);
+                    applyVideoBlob(record.blob);
+                    updateMediaDrawerUI(record);
+                    setCinemaMode(true);
+                    showToast(`✓ Vidéo sauvegardée : ${record.name}`);
+                } catch (err) {
+                    console.error('Erreur sauvegarde IndexedDB :', err);
+                    applyVideoBlob(file);
+                    setCinemaMode(true);
+                    showToast('⚠ Sauvegarde locale impossible (mode temporaire)', 'danger');
+                } finally {
+                    event.target.value = '';
+                }
+            }
+
+            customVideoInput.addEventListener('change', handleLocalVideoUpload);
+            customVideoInputMobile.addEventListener('change', handleLocalVideoUpload);
+            drawerVideoUpload.addEventListener('change', handleLocalVideoUpload);
+
+            // Supprimer la sauvegarde IndexedDB et revenir au fond par défaut
+            deleteSavedVideoBtn.addEventListener('click', async () => {
+                try {
+                    await deleteVideoFromDB();
+                    if (currentObjectURL) {
+                        URL.revokeObjectURL(currentObjectURL);
+                        currentObjectURL = null;
+                    }
+                    bgVideoSource.src = defaultVideoSrc;
+                    bgVideo.load();
+                    updateMediaDrawerUI(null);
+                    setCinemaMode(false);
+                    showToast('🗑 Sauvegarde supprimée — retour au fond éditorial', 'danger');
+                } catch (err) {
+                    console.error('Erreur suppression IndexedDB :', err);
+                    showToast('⚠ Impossible de supprimer la sauvegarde', 'danger');
+                }
+            });
+
+            // Restauration automatique au démarrage (IndexedDB + localStorage)
+            async function restorePersistedMedia() {
+                updateAutoplayUI();
+                try {
+                    const savedRecord = await getVideoFromDB();
+                    if (savedRecord && savedRecord.blob) {
+                        applyVideoBlob(savedRecord.blob);
+                        updateMediaDrawerUI(savedRecord);
+                        setCinemaMode(prefs.cinemaMode, false);
+                        showToast(`✓ Vidéo restaurée : ${savedRecord.name}`);
+                    } else {
+                        updateMediaDrawerUI(null);
+                        setCinemaMode(prefs.cinemaMode, false);
+                    }
+                } catch (err) {
+                    console.warn('Restauration IndexedDB ignorée :', err);
+                    updateMediaDrawerUI(null);
+                    setCinemaMode(prefs.cinemaMode, false);
+                }
+            }
+
+            restorePersistedMedia();
+
+            // 2. Animation Canvas Cinématique & Flux Cyber en arrière-plan (fluide 60fps)
+            let width, height;
+            function resizeCanvas() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            const orbs = [
+                { x: 0.2, y: 0.3, r: 280, vx: 0.0004, vy: 0.0003, color: 'rgba(195, 245, 60, 0.38)' },
+                { x: 0.8, y: 0.7, r: 340, vx: -0.0003, vy: -0.0004, color: 'rgba(37, 99, 235, 0.35)' },
+                { x: 0.5, y: 0.5, r: 240, vx: 0.00025, vy: -0.00035, color: 'rgba(124, 58, 237, 0.28)' }
+            ];
+
+            let time = 0;
+            function renderMotionCanvas() {
+                time += 0.01;
+                ctx.clearRect(0, 0, width, height);
+
+                // Orbes lumineux organiques (effet bokeh cinéma)
+                orbs.forEach(orb => {
+                    orb.x += orb.vx;
+                    orb.y += orb.vy;
+                    if (orb.x < 0.05 || orb.x > 0.95) orb.vx *= -1;
+                    if (orb.y < 0.05 || orb.y > 0.95) orb.vy *= -1;
+
+                    const cx = orb.x * width;
+                    const cy = orb.y * height;
+                    const gradient = ctx.createRadialGradient(cx, cy, 10, cx, cy, orb.r);
+                    gradient.addColorStop(0, orb.color);
+                    gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, orb.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // Lignes de balayage style timeline vidéo / onde réseau
+                ctx.strokeStyle = isCinemaVideoOn ? 'rgba(195, 245, 60, 0.14)' : 'rgba(17, 17, 17, 0.05)';
+                ctx.lineWidth = 1;
+                for (let i = 0; i < 5; i++) {
+                    ctx.beginPath();
+                    const baseY = (height / 6) * (i + 1);
+                    for (let x = 0; x <= width; x += 30) {
+                        const y = baseY + Math.sin(x * 0.004 + time + i) * 24;
+                        if (x === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                }
+
+                requestAnimationFrame(renderMotionCanvas);
+            }
+            renderMotionCanvas();
+
+            // 3. Accordéon interactif des Compétences (01 - 04)
+            const accordionItems = document.querySelectorAll('.accordion-item');
+            accordionItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const isCurrentlyActive = item.classList.contains('active');
+                    
+                    // Fermer tous les éléments
+                    accordionItems.forEach(el => {
+                        el.classList.remove('active');
+                        el.querySelector('.accordion-icon').textContent = '+';
+                    });
+
+                    // Ouvrir l'élément cliqué s'il était fermé
+                    if (!isCurrentlyActive) {
+                        item.classList.add('active');
+                        item.querySelector('.accordion-icon').textContent = '−';
+                    }
+                });
+            });
+
+            // 4. Menu mobile
+            const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+            const mobileNavDrawer = document.getElementById('mobile-nav-drawer');
+            mobileMenuToggle.addEventListener('click', () => {
+                mobileNavDrawer.classList.toggle('hidden');
+            });
+
+            document.querySelectorAll('.mobile-nav-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileNavDrawer.classList.add('hidden');
+                });
+            });
+
+            // 5. Copie d'adresse e-mail sans alert()
+            const copyEmailBtn = document.getElementById('copy-email-btn');
+            const copyBadge = document.getElementById('copy-badge');
+            copyEmailBtn.addEventListener('click', () => {
+                const email = 'daniel.ricolson.edit@exemple.com';
+                const tempInput = document.createElement('input');
+                tempInput.value = email;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+
+                copyBadge.textContent = 'Copié ✓';
+                setTimeout(() => {
+                    copyBadge.textContent = 'Copier';
+                }, 2200);
+            });
+
+            // 6. Révélation fluide des sections au scroll (IntersectionObserver)
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+            // =====================================================================
+            // 7. MOTEUR INTERACTIF DE LA TIMELINE DE MONTAGE VIDÉO (NLE STUDIO)
+            // =====================================================================
+            const TOTAL_DURATION = 24; // 24 secondes de séquence
+            const FPS = 24;
+
+            const defaultClips = [
+                // Piste V2 (GFX / Overlays)
+                {
+                    id: 'v2-1', track: 'V2', name: 'TITLE_INTRO.mogrt', start: 0.5, duration: 5.5,
+                    colorClass: 'bg-[#C3F53C] text-[#111111] border-[#111111]/40',
+                    codec: 'Motion Graphics Template',
+                    fx: ['Animation Typo Kinetic', 'Flou directionnel'],
+                    note: 'Titrage d’ouverture style éditorial avec entrée dynamique sur 12 images.'
+                },
+                {
+                    id: 'v2-2', track: 'V2', name: 'CYBER_HUD_OVERLAY.mov', start: 8.0, duration: 7.0,
+                    colorClass: 'bg-[#C3F53C] text-[#111111] border-[#111111]/40',
+                    codec: 'Apple ProRes 4444 (Alpha)',
+                    fx: ['Mode de fusion Écran', 'Masque de floutage IP'],
+                    note: 'Superposition HUD cybersécurité avec masquage automatique des adresses IP locales.'
+                },
+                {
+                    id: 'v2-3', track: 'V2', name: 'LOWER_THIRD_DANIEL.png', start: 17.5, duration: 5.5,
+                    colorClass: 'bg-[#C3F53C] text-[#111111] border-[#111111]/40',
+                    codec: 'PNG RGBA 3840×2160',
+                    fx: ['Fondu enchaîné 8f', 'Ombre portée douce'],
+                    note: 'Synthé de présentation Daniel Jean Ricolson — Monteur & Cybersécurité Junior.'
+                },
+                // Piste V1 (Vidéo principale)
+                {
+                    id: 'v1-1', track: 'V1', name: 'A001_SHOWREEL_4K.braw', start: 0.0, duration: 6.5,
+                    colorClass: 'bg-[#2563EB] text-white border-blue-300/40',
+                    codec: 'Blackmagic RAW 5:1',
+                    fx: ['Étalonnage Rec.709', 'Speed Ramp 135%'],
+                    note: 'Plan d’ouverture rythmé calé sur la première frappe de basse avec stabilisation optique.'
+                },
+                {
+                    id: 'v1-2', track: 'V1', name: 'B004_KALI_TERMINAL_CAP.mp4', start: 6.5, duration: 6.0,
+                    colorClass: 'bg-[#2563EB] text-white border-blue-300/40',
+                    codec: 'H.265 10-bit 4:2:2',
+                    fx: ['Zoom dynamique 115%', 'Netteté texte +18'],
+                    note: 'Capture écran haute netteté d’un audit réseau Wireshark et commandes Linux.'
+                },
+                {
+                    id: 'v1-3', track: 'V1', name: 'C012_COLOR_GRADE_LUT.mov', start: 12.5, duration: 5.5,
+                    colorClass: 'bg-[#2563EB] text-white border-blue-300/40',
+                    codec: 'ProRes 422 HQ',
+                    fx: ['DaVinci Wide Gamut', 'Halation & Grain 35mm'],
+                    note: 'Séquence comparative Avant/Après étalonnage colorimétrique en studio.'
+                },
+                {
+                    id: 'v1-4', track: 'V1', name: 'D009_OUTRO_GLITCH.mp4', start: 18.0, duration: 6.0,
+                    colorClass: 'bg-[#2563EB] text-white border-blue-300/40',
+                    codec: 'H.264 High@L5.1',
+                    fx: ['Aberration chromatique', 'Transition Glitch'],
+                    note: 'Plan final avec effet glitch numérique contrôlé et appel à l’action.'
+                },
+                // Piste A1 (Voix-Off & SFX)
+                {
+                    id: 'a1-1', track: 'A1', name: 'VOIX_OFF_INTRO_FR.wav', start: 0.8, duration: 6.2,
+                    colorClass: 'bg-emerald-600/90 text-white border-emerald-300/40',
+                    codec: 'PCM WAV 48kHz 24-bit',
+                    fx: ['Compresseur Vocal -3dB', 'De-Esser', 'EQ Passe-haut 80Hz'],
+                    note: 'Narration enregistrée au micro statique, normalisée à -14 LUFS.'
+                },
+                {
+                    id: 'a1-2', track: 'A1', name: 'WHOOSH_KEYSTROKE_SFX.wav', start: 7.5, duration: 7.5,
+                    colorClass: 'bg-emerald-600/90 text-white border-emerald-300/40',
+                    codec: 'PCM WAV 48kHz Stéréo',
+                    fx: ['Panoramique stéréo', 'Réverbération courte'],
+                    note: 'Habillage sonore de frappe clavier mécanique et transitions rapides.'
+                },
+                {
+                    id: 'a1-3', track: 'A1', name: 'VOIX_OFF_OUTRO_FR.wav', start: 16.5, duration: 6.5,
+                    colorClass: 'bg-emerald-600/90 text-white border-emerald-300/40',
+                    codec: 'PCM WAV 48kHz 24-bit',
+                    fx: ['Compresseur Vocal', 'Limiteur -1.0 dBTP'],
+                    note: 'Conclusion vocale claire avec baisse automatique de la musique (Auto-Ducking).'
+                },
+                // Piste A2 (Musique)
+                {
+                    id: 'a2-1', track: 'A2', name: 'SYNTH_DARK_BEAT_120BPM.wav', start: 0.0, duration: 24.0,
+                    colorClass: 'bg-purple-600/85 text-white border-purple-300/40',
+                    codec: 'PCM WAV 48kHz 24-bit',
+                    fx: ['Sidechain Ducking -6dB', 'Fade Out 2.0s'],
+                    note: 'Nappe électronique rythmique 120 BPM structurant l’ensemble du montage.'
+                }
+            ];
+
+            let clips = JSON.parse(JSON.stringify(defaultClips));
+            let selectedClipId = 'v1-1';
+            let currentTime = 0; // en secondes
+            let isPlaying = false;
+            let activeTool = 'select'; // 'select' | 'razor'
+            let snapEnabled = true;
+            let lastFrameTimestamp = null;
+
+            const trackStates = {
+                V2: { mute: false, solo: false, lock: false },
+                V1: { mute: false, solo: false, lock: false },
+                A1: { mute: false, solo: false, lock: false },
+                A2: { mute: false, solo: false, lock: false }
+            };
+
+            // Éléments DOM NLE
+            const nleTimecode = document.getElementById('nle-timecode');
+            const nlePlayPauseBtn = document.getElementById('nle-play-pause-btn');
+            const nlePlayIcon = document.getElementById('nle-play-icon');
+            const nlePlayText = document.getElementById('nle-play-text');
+            const nleRewindBtn = document.getElementById('nle-rewind-btn');
+            const nleStepBackBtn = document.getElementById('nle-step-back-btn');
+            const nleStepFwdBtn = document.getElementById('nle-step-fwd-btn');
+            const nleRecDot = document.getElementById('nle-rec-dot');
+            const monitorPlayStatus = document.getElementById('monitor-play-status');
+            const monitorActiveV1 = document.getElementById('monitor-active-v1');
+            const monitorActiveV2 = document.getElementById('monitor-active-v2');
+            const nleStatusMsg = document.getElementById('nle-status-message');
+
+            const toolSelectBtn = document.getElementById('tool-select-btn');
+            const toolRazorBtn = document.getElementById('tool-razor-btn');
+            const toolSnapBtn = document.getElementById('tool-snap-btn');
+            const splitAtPlayheadBtn = document.getElementById('nle-split-at-playhead-btn');
+            const resetTimelineBtn = document.getElementById('nle-reset-timeline-btn');
+
+            const zoomSlider = document.getElementById('nle-zoom-slider');
+            const zoomLabel = document.getElementById('nle-zoom-label');
+            const timelineViewport = document.getElementById('nle-timeline-viewport');
+
+            const nleRuler = document.getElementById('nle-ruler');
+            const nleRulerTicks = document.getElementById('nle-ruler-ticks');
+            const nlePlayheadCap = document.getElementById('nle-playhead-cap');
+            const nlePlayheadNeedle = document.getElementById('nle-playhead-needle');
+
+            const vuBarLeft = document.getElementById('vu-bar-left');
+            const vuBarRight = document.getElementById('vu-bar-right');
+
+            const monitorCanvas = document.getElementById('nle-monitor-canvas');
+            const mCtx = monitorCanvas.getContext('2d');
+
+            // Formatage SMPTE HH:MM:SS:FF (24fps)
+            function formatTimecode(seconds) {
+                const clamped = Math.max(0, Math.min(TOTAL_DURATION, seconds));
+                const mins = Math.floor(clamped / 60);
+                const secs = Math.floor(clamped % 60);
+                const frames = Math.floor((clamped - Math.floor(clamped)) * FPS);
+                const pad = (n) => String(n).padStart(2, '0');
+                return `00:${pad(mins)}:${pad(secs)}:${pad(frames)}`;
+            }
+
+            // Génération des graduations de la règle temporelle
+            function buildRulerTicks() {
+                nleRulerTicks.innerHTML = '';
+                for (let s = 0; s <= TOTAL_DURATION; s++) {
+                    const pct = (s / TOTAL_DURATION) * 100;
+                    const tick = document.createElement('div');
+                    tick.className = 'absolute top-0 bottom-0 border-l border-white/15 flex flex-col justify-end pb-1 pl-1 pointer-events-none';
+                    tick.style.left = `${pct}%`;
+                    if (s % 2 === 0 && s < TOTAL_DURATION) {
+                        tick.innerHTML = `<span class="font-mono text-[9px] text-gray-400">00:${String(s).padStart(2, '0')}</span>`;
+                    }
+                    nleRulerTicks.appendChild(tick);
+                }
+            }
+            buildRulerTicks();
+
+            // Génération d'une forme d'onde SVG réaliste pour les clips audio
+            function createWaveformSVG(seed) {
+                let bars = '';
+                const count = 48;
+                for (let i = 0; i < count; i++) {
+                    const h = 22 + Math.abs(Math.sin(i * 0.65 + seed) * 65 + Math.cos(i * 1.4) * 15);
+                    const x = (i / count) * 100;
+                    bars += `<rect x="${x}%" y="${100 - h}%" width="1.3%" height="${h}%" rx="0.5" fill="currentColor" opacity="0.55" />`;
+                }
+                return `<svg class="w-full h-4 mt-0.5 pointer-events-none" preserveAspectRatio="none">${bars}</svg>`;
+            }
+
+            // Mise à jour de l'Inspecteur de Clip
+            function updateInspector() {
+                const clip = clips.find(c => c.id === selectedClipId) || clips[0];
+                if (!clip) return;
+
+                document.getElementById('inspector-track-badge').textContent = `PISTE ${clip.track}`;
+                document.getElementById('inspector-clip-name').textContent = clip.name;
+                document.getElementById('inspector-clip-range').textContent = `${clip.start.toFixed(1)}s → ${(clip.start + clip.duration).toFixed(1)}s`;
+                document.getElementById('inspector-clip-codec').textContent = clip.codec;
+                document.getElementById('inspector-clip-note').textContent = clip.note;
+
+                const fxContainer = document.getElementById('inspector-clip-fx');
+                fxContainer.innerHTML = clip.fx.map(effect =>
+                    `<span class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-mono text-gray-200">${effect}</span>`
+                ).join('');
+            }
+
+            // Rendu complet des clips sur les 4 pistes
+            function renderClips() {
+                ['V2', 'V1', 'A1', 'A2'].forEach(trackId => {
+                    const lane = document.getElementById(`track-lane-${trackId}`);
+                    lane.innerHTML = '';
+
+                    const isTrackMuted = trackStates[trackId].mute;
+                    const isTrackLocked = trackStates[trackId].lock;
+
+                    clips.filter(c => c.track === trackId).forEach((clip, idx) => {
+                        const leftPct = (clip.start / TOTAL_DURATION) * 100;
+                        const widthPct = (clip.duration / TOTAL_DURATION) * 100;
+                        const isSelected = clip.id === selectedClipId;
+                        const isAudio = trackId.startsWith('A');
+
+                        const clipEl = document.createElement('div');
+                        clipEl.className = `absolute top-1.5 bottom-1.5 rounded-lg px-2 py-1 border flex flex-col justify-between overflow-hidden transition-shadow ${clip.colorClass} ${isSelected ? 'ring-2 ring-[#C3F53C] shadow-lg z-10' : 'opacity-90 hover:opacity-100'} ${isTrackMuted ? 'opacity-30 grayscale' : ''} ${activeTool === 'razor' ? 'cursor-crosshair' : 'cursor-pointer'}`;
+                        clipEl.style.left = `${leftPct}%`;
+                        clipEl.style.width = `${widthPct}%`;
+
+                        clipEl.innerHTML = `
+                            <div class="flex items-center justify-between gap-1 pointer-events-none">
+                                <span class="font-mono text-[10px] font-bold truncate">${clip.name}</span>
+                                ${isTrackLocked ? '<span class="text-[9px]">🔒</span>' : ''}
+                            </div>
+                            ${isAudio ? createWaveformSVG(idx + 1) : `<div class="h-1 w-full rounded-full bg-black/20 pointer-events-none"></div>`}
+                        `;
+
+                        clipEl.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            if (activeTool === 'razor') {
+                                if (isTrackLocked) {
+                                    nleStatusMsg.textContent = `🔒 Piste ${trackId} verrouillée : impossible de découper ce clip.`;
+                                    return;
+                                }
+                                const rect = lane.getBoundingClientRect();
+                                const clickRatio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                                const splitTime = clickRatio * TOTAL_DURATION;
+                                splitClipAtTime(clip.id, splitTime);
+                            } else {
+                                selectedClipId = clip.id;
+                                updateInspector();
+                                renderClips();
+                                nleStatusMsg.textContent = `● Clip sélectionné : ${clip.name} (${clip.track})`;
+                            }
+                        });
+
+                        lane.appendChild(clipEl);
+                    });
+                });
+            }
+
+            // Découpage d'un clip (Outil Rasoir ou Bouton Couper au curseur)
+            function splitClipAtTime(clipId, splitTime) {
+                const idx = clips.findIndex(c => c.id === clipId);
+                if (idx === -1) return;
+                const target = clips[idx];
+
+                if (trackStates[target.track].lock) {
+                    nleStatusMsg.textContent = `🔒 Piste ${target.track} verrouillée.`;
+                    return;
+                }
+
+                const minSegment = 0.6;
+                if (splitTime <= target.start + minSegment || splitTime >= target.start + target.duration - minSegment) {
+                    nleStatusMsg.textContent = `⚠ Placez le curseur à l'intérieur du clip pour le découper.`;
+                    return;
+                }
+
+                const firstDuration = Number((splitTime - target.start).toFixed(2));
+                const secondDuration = Number((target.duration - firstDuration).toFixed(2));
+
+                const part1 = { ...target, duration: firstDuration };
+                const part2 = {
+                    ...target,
+                    id: `${target.id}-cut-${Date.now()}`,
+                    name: `${target.name.replace(/\.[^/.]+$/, '')}_cut.mov`,
+                    start: Number(splitTime.toFixed(2)),
+                    duration: secondDuration
+                };
+
+                clips.splice(idx, 1, part1, part2);
+                selectedClipId = part2.id;
+                updateInspector();
+                renderClips();
+                nleStatusMsg.textContent = `✂ Coupe effectuée à ${formatTimecode(splitTime)} sur ${target.name}`;
+            }
+
+            splitAtPlayheadBtn.addEventListener('click', () => {
+                splitClipAtPlayhead();
+            });
+
+            function splitClipAtPlayhead() {
+                const selected = clips.find(c => c.id === selectedClipId);
+                if (selected && currentTime > selected.start && currentTime < selected.start + selected.duration) {
+                    splitClipAtTime(selected.id, currentTime);
+                    return;
+                }
+                // Sinon cherche un clip sous le curseur sur V1 ou V2
+                const underPlayhead = clips.find(c => (c.track === 'V1' || c.track === 'V2') && currentTime > c.start + 0.5 && currentTime < c.start + c.duration - 0.5);
+                if (underPlayhead) {
+                    splitClipAtTime(underPlayhead.id, currentTime);
+                } else {
+                    nleStatusMsg.textContent = `⚠ Déplacez la tête de lecture sur un clip avant de couper.`;
+                }
+            }
+
+            resetTimelineBtn.addEventListener('click', () => {
+                clips = JSON.parse(JSON.stringify(defaultClips));
+                selectedClipId = 'v1-1';
+                updateInspector();
+                renderClips();
+                nleStatusMsg.textContent = `↺ Timeline réinitialisée à son montage d'origine.`;
+            });
+
+            // Gestion des outils Sélection (V) et Rasoir (C)
+            function setTool(tool) {
+                activeTool = tool;
+                if (tool === 'select') {
+                    toolSelectBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-xs font-bold bg-[#C3F53C] text-[#111111] transition-all cursor-pointer';
+                    toolRazorBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-xs font-bold bg-white/5 text-gray-300 border border-white/10 hover:bg-white/15 transition-all cursor-pointer';
+                    nleStatusMsg.textContent = '↖ Outil Sélection actif (V)';
+                } else {
+                    toolRazorBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-xs font-bold bg-[#C3F53C] text-[#111111] transition-all cursor-pointer';
+                    toolSelectBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-xs font-bold bg-white/5 text-gray-300 border border-white/10 hover:bg-white/15 transition-all cursor-pointer';
+                    nleStatusMsg.textContent = '✂ Outil Rasoir actif (C) : cliquez directement sur un clip pour le couper.';
+                }
+                renderClips();
+            }
+
+            toolSelectBtn.addEventListener('click', () => setTool('select'));
+            toolRazorBtn.addEventListener('click', () => setTool('razor'));
+
+            toolSnapBtn.addEventListener('click', () => {
+                snapEnabled = !snapEnabled;
+                toolSnapBtn.classList.toggle('opacity-40', !snapEnabled);
+                nleStatusMsg.textContent = snapEnabled ? '🧲 Magnétisme (Snap) activé' : '🧲 Magnétisme (Snap) désactivé';
+            });
+
+            // Boutons Mute / Solo / Lock sur les pistes
+            document.querySelectorAll('.track-ctrl-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const track = btn.dataset.track;
+                    const action = btn.dataset.action;
+                    trackStates[track][action] = !trackStates[track][action];
+
+                    if (trackStates[track][action]) {
+                        btn.classList.remove('bg-white/5', 'text-gray-400');
+                        if (action === 'mute') btn.classList.add('bg-red-500', 'text-white');
+                        if (action === 'solo') btn.classList.add('bg-[#C3F53C]', 'text-[#111111]');
+                        if (action === 'lock') {
+                            btn.classList.add('bg-amber-500', 'text-[#111111]');
+                            btn.textContent = '🔒';
+                        }
+                    } else {
+                        btn.className = 'track-ctrl-btn w-5 h-5 rounded text-[10px] font-mono font-bold bg-white/5 text-gray-400 hover:text-white cursor-pointer';
+                        if (action === 'lock') btn.textContent = '🔓';
+                    }
+                    renderClips();
+                });
+            });
+
+            // Zoom Timeline
+            zoomSlider.addEventListener('input', (e) => {
+                const val = Number(e.target.value);
+                zoomLabel.textContent = `${val}%`;
+                timelineViewport.style.width = `${val}%`;
+            });
+
+            // Scrubbing sur la règle temporelle (Souris & Tactile)
+            let isScrubbing = false;
+            function scrubToClientX(clientX) {
+                const rect = nleRuler.getBoundingClientRect();
+                const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                let targetTime = ratio * TOTAL_DURATION;
+
+                // Magnétisme léger sur les débuts/fins de clips
+                if (snapEnabled) {
+                    clips.forEach(c => {
+                        if (Math.abs(targetTime - c.start) < 0.25) targetTime = c.start;
+                        if (Math.abs(targetTime - (c.start + c.duration)) < 0.25) targetTime = c.start + c.duration;
+                    });
+                }
+
+                currentTime = targetTime;
+                updatePlayheadUI();
+            }
+
+            nleRuler.addEventListener('mousedown', (e) => {
+                isScrubbing = true;
+                scrubToClientX(e.clientX);
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (isScrubbing) scrubToClientX(e.clientX);
+            });
+            window.addEventListener('mouseup', () => {
+                isScrubbing = false;
+            });
+
+            nleRuler.addEventListener('touchstart', (e) => {
+                isScrubbing = true;
+                scrubToClientX(e.touches[0].clientX);
+            }, { passive: true });
+            window.addEventListener('touchmove', (e) => {
+                if (isScrubbing) scrubToClientX(e.touches[0].clientX);
+            }, { passive: true });
+            window.addEventListener('touchend', () => {
+                isScrubbing = false;
+            });
+
+            // Transport Play / Pause / Step
+            function setPlaying(state) {
+                isPlaying = state;
+                if (isPlaying) {
+                    if (currentTime >= TOTAL_DURATION) currentTime = 0;
+                    nlePlayIcon.textContent = '❚❚';
+                    nlePlayText.textContent = 'PAUSE';
+                    nleRecDot.classList.remove('bg-gray-500');
+                    nleRecDot.classList.add('bg-[#C3F53C]', 'animate-ping');
+                    monitorPlayStatus.textContent = 'LECTURE 24FPS';
+                    lastFrameTimestamp = performance.now();
+                } else {
+                    nlePlayIcon.textContent = '▶';
+                    nlePlayText.textContent = 'LECTURE';
+                    nleRecDot.classList.remove('bg-[#C3F53C]', 'animate-ping');
+                    nleRecDot.classList.add('bg-gray-500');
+                    monitorPlayStatus.textContent = 'PAUSE';
+                    vuBarLeft.style.height = '8%';
+                    vuBarRight.style.height = '6%';
+                }
+            }
+
+            nlePlayPauseBtn.addEventListener('click', () => setPlaying(!isPlaying));
+            nleRewindBtn.addEventListener('click', () => {
+                currentTime = 0;
+                updatePlayheadUI();
+            });
+            nleStepBackBtn.addEventListener('click', () => {
+                setPlaying(false);
+                currentTime = Math.max(0, currentTime - (1 / FPS));
+                updatePlayheadUI();
+            });
+            nleStepFwdBtn.addEventListener('click', () => {
+                setPlaying(false);
+                currentTime = Math.min(TOTAL_DURATION, currentTime + (1 / FPS));
+                updatePlayheadUI();
+            });
+
+            // Raccourcis clavier (Espace = Play/Pause, V = Sélection, C = Rasoir)
+            window.addEventListener('keydown', (e) => {
+                if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    setPlaying(!isPlaying);
+                } else if (e.key.toLowerCase() === 'v') {
+                    setTool('select');
+                } else if (e.key.toLowerCase() === 'c') {
+                    setTool('razor');
+                } else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+                    e.preventDefault();
+                    handleAdminButtonClick();
+                }
+            });
+
+            // Synchronisation visuelle de la tête de lecture, des badges et du Moniteur Programme
+            function isTrackVisible(trackId) {
+                const anySolo = Object.values(trackStates).some(t => t.solo);
+                if (anySolo) return trackStates[trackId].solo;
+                return !trackStates[trackId].mute;
+            }
+
+            function updatePlayheadUI() {
+                const pct = (currentTime / TOTAL_DURATION) * 100;
+                nlePlayheadCap.style.left = `${pct}%`;
+                nlePlayheadNeedle.style.left = `${pct}%`;
+                nleTimecode.textContent = formatTimecode(currentTime);
+
+                const activeV1 = isTrackVisible('V1')
+                    ? clips.find(c => c.track === 'V1' && currentTime >= c.start && currentTime <= c.start + c.duration)
+                    : null;
+                const activeV2 = isTrackVisible('V2')
+                    ? clips.find(c => c.track === 'V2' && currentTime >= c.start && currentTime <= c.start + c.duration)
+                    : null;
+
+                monitorActiveV1.textContent = activeV1 ? `V1: ${activeV1.name}` : 'V1: [NOIR / VIDE]';
+                monitorActiveV2.textContent = activeV2 ? `V2: ${activeV2.name}` : 'V2: OFF';
+                monitorActiveV2.style.opacity = activeV2 ? '1' : '0.35';
+
+                renderMonitorFrame(activeV1, activeV2);
+            }
+
+            // Rendu graphique du Moniteur Programme 16:9 selon le clip actif
+            function renderMonitorFrame(activeV1, activeV2) {
+                const rect = monitorCanvas.getBoundingClientRect();
+                if (rect.width > 0 && (monitorCanvas.width !== Math.floor(rect.width))) {
+                    monitorCanvas.width = Math.floor(rect.width);
+                    monitorCanvas.height = Math.floor(rect.height);
+                }
+                const w = monitorCanvas.width || 640;
+                const h = monitorCanvas.height || 360;
+
+                mCtx.fillStyle = '#09090B';
+                mCtx.fillRect(0, 0, w, h);
+
+                if (activeV1) {
+                    // Fond visuel thématique selon la scène vidéo
+                    const grad = mCtx.createLinearGradient(0, 0, w, h);
+                    if (activeV1.name.includes('KALI')) {
+                        grad.addColorStop(0, '#062016');
+                        grad.addColorStop(1, '#0F172A');
+                    } else if (activeV1.name.includes('COLOR')) {
+                        grad.addColorStop(0, '#1E1B4B');
+                        grad.addColorStop(1, '#31102F');
+                    } else {
+                        grad.addColorStop(0, '#0F172A');
+                        grad.addColorStop(1, '#1E293B');
+                    }
+                    mCtx.fillStyle = grad;
+                    mCtx.fillRect(0, 0, w, h);
+
+                    // Grille optique & onde audio/réseau animée
+                    mCtx.strokeStyle = 'rgba(195, 245, 60, 0.22)';
+                    mCtx.lineWidth = 1.5;
+                    mCtx.beginPath();
+                    for (let x = 0; x <= w; x += 14) {
+                        const wave = Math.sin(x * 0.025 + currentTime * 6) * 28 * Math.cos(currentTime * 2);
+                        const y = h * 0.55 + wave;
+                        if (x === 0) mCtx.moveTo(x, y);
+                        else mCtx.lineTo(x, y);
+                    }
+                    mCtx.stroke();
+
+                    // Viseur central caméra
+                    mCtx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+                    mCtx.lineWidth = 1;
+                    mCtx.beginPath();
+                    mCtx.moveTo(w / 2 - 14, h / 2);
+                    mCtx.lineTo(w / 2 + 14, h / 2);
+                    mCtx.moveTo(w / 2, h / 2 - 14);
+                    mCtx.lineTo(w / 2, h / 2 + 14);
+                    mCtx.stroke();
+                }
+
+                // Incrustation graphique Piste V2 (Titres / HUD Cyber)
+                if (activeV2) {
+                    mCtx.save();
+                    mCtx.fillStyle = 'rgba(195, 245, 60, 0.95)';
+                    const pillW = Math.min(w * 0.68, 340);
+                    const pillH = 38;
+                    const px = (w - pillW) / 2;
+                    const py = h * 0.34;
+                    mCtx.beginPath();
+                    mCtx.roundRect(px, py, pillW, pillH, 999);
+                    mCtx.fill();
+
+                    mCtx.fillStyle = '#111111';
+                    mCtx.font = '700 13px "Space Mono", monospace';
+                    mCtx.textAlign = 'center';
+                    mCtx.textBaseline = 'middle';
+                    const label = activeV2.name.includes('CYBER')
+                        ? 'SHIELD ACTIVE // SHA-256 VERIFIED'
+                        : activeV2.name.includes('LOWER')
+                            ? 'DANIEL J. RICOLSON — MONTEUR & CYBER'
+                            : 'SHOWREEL 2026 // EDIT & SECURITY';
+                    mCtx.fillText(label, w / 2, py + pillH / 2);
+                    mCtx.restore();
+                }
+            }
+
+            // Boucle d'animation 60fps de la Timeline NLE
+            function nleLoop(timestamp) {
+                if (isPlaying) {
+                    if (lastFrameTimestamp !== null) {
+                        const dt = (timestamp - lastFrameTimestamp) / 1000;
+                        currentTime += dt;
+                        if (currentTime >= TOTAL_DURATION) {
+                            currentTime = 0; // Boucle fluide
+                        }
+                        updatePlayheadUI();
+
+                        // Animation des VU-mètres audio si A1 ou A2 actif
+                        const audioActive = (isTrackVisible('A1') || isTrackVisible('A2'));
+                        if (audioActive) {
+                            const lvlL = 35 + Math.abs(Math.sin(currentTime * 14)) * 52;
+                            const lvlR = 30 + Math.abs(Math.cos(currentTime * 12.5)) * 55;
+                            vuBarLeft.style.height = `${lvlL}%`;
+                            vuBarRight.style.height = `${lvlR}%`;
+                        } else {
+                            vuBarLeft.style.height = '4%';
+                            vuBarRight.style.height = '4%';
+                        }
+                    }
+                    lastFrameTimestamp = timestamp;
+                }
+                requestAnimationFrame(nleLoop);
+            }
+
+            // Initialisation de la timeline au chargement
+            renderClips();
+            updateInspector();
+            updatePlayheadUI();
+            requestAnimationFrame(nleLoop);
+
+            // =====================================================================
+            // 8. GESTION DU MODE ADMINISTRATEUR (INTERFACE CÔTÉ CLIENT)
+            // =====================================================================
+            const ADMIN_PIN = '2026'; // Modifiez ce code selon votre préférence
+            const ADMIN_SESSION_KEY = 'daniel_portfolio_admin_unlocked';
+            let isAdminMode = sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
+
+            const adminElements = document.querySelectorAll('.admin-only');
+            const adminLockBtn = document.getElementById('admin-lock-btn');
+            const adminLockIcon = document.getElementById('admin-lock-icon');
+            const adminLockLabel = document.getElementById('admin-lock-label');
+            const adminLockMobileBtn = document.getElementById('admin-lock-mobile-btn');
+            const adminLockMobileLabel = document.getElementById('admin-lock-mobile-label');
+
+            const adminModalBackdrop = document.getElementById('admin-modal-backdrop');
+            const closeAdminModalBtn = document.getElementById('close-admin-modal-btn');
+            const adminLoginForm = document.getElementById('admin-login-form');
+            const adminPinInput = document.getElementById('admin-pin-input');
+            const adminPinError = document.getElementById('admin-pin-error');
+
+            function updateAdminUI() {
+                adminElements.forEach(el => {
+                    if (isAdminMode) {
+                        el.classList.remove('hidden');
+                        el.classList.add('inline-flex');
+                    } else {
+                        el.classList.add('hidden');
+                        el.classList.remove('inline-flex');
+                    }
+                });
+
+                if (isAdminMode) {
+                    adminLockIcon.textContent = '🔓';
+                    adminLockLabel.textContent = 'Quitter Admin';
+                    adminLockBtn.classList.add('bg-[#C3F53C]', 'text-[#111111]', 'border-[#111111]');
+                    adminLockMobileLabel.textContent = '🔓 Quitter le mode Admin';
+                } else {
+                    adminLockIcon.textContent = '🔒';
+                    adminLockLabel.textContent = 'Admin';
+                    adminLockBtn.classList.remove('bg-[#C3F53C]', 'text-[#111111]', 'border-[#111111]');
+                    adminLockMobileLabel.textContent = '🔒 Accès Admin';
+                }
+            }
+
+            function openAdminModal() {
+                adminPinError.classList.add('hidden');
+                adminPinInput.value = '';
+                adminModalBackdrop.classList.remove('hidden');
+                adminModalBackdrop.classList.add('flex');
+                setTimeout(() => adminPinInput.focus(), 50);
+            }
+
+            function closeAdminModal() {
+                adminModalBackdrop.classList.add('hidden');
+                adminModalBackdrop.classList.remove('flex');
+            }
+
+            function handleAdminButtonClick() {
+                if (isAdminMode) {
+                    isAdminMode = false;
+                    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+                    closeMediaDrawer();
+                    updateAdminUI();
+                    showToast('🔒 Mode Administrateur verrouillé');
+                } else {
+                    openAdminModal();
+                }
+            }
+
+            adminLockBtn.addEventListener('click', handleAdminButtonClick);
+            adminLockMobileBtn.addEventListener('click', () => {
+                mobileNavDrawer.classList.add('hidden');
+                handleAdminButtonClick();
+            });
+            closeAdminModalBtn.addEventListener('click', closeAdminModal);
+            adminModalBackdrop.addEventListener('click', (e) => {
+                if (e.target === adminModalBackdrop) closeAdminModal();
+            });
+
+            adminLoginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (adminPinInput.value.trim() === ADMIN_PIN) {
+                    isAdminMode = true;
+                    sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
+                    closeAdminModal();
+                    updateAdminUI();
+                    showToast('🔓 Mode Administrateur activé');
+                } else {
+                    adminPinError.classList.remove('hidden');
+                    adminPinInput.select();
+                }
+            });
+
+            updateAdminUI();
+        });
+    </script>
+</body>
+</html>
